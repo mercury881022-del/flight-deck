@@ -98,7 +98,7 @@ tr:last-child td{border-bottom:0}
       <button id="downloadCsv" class="btn">下載完整事件 CSV</button>
       <button id="restart" class="btn primary">再次練習 30 分鐘</button>
     </div>
-    <p class="disclaimer">PR 為依照你指定規則計算的<strong>自製練習指標</strong>，不是常模百分等級，也不能視為 SCHUHFRIED 或航醫中心提供的正式 PR。<br>規則：全部跳格答對且沒有誤按，基礎 PR = 90；平均反應時間越短，最多額外增加 9 分。<strong>一旦漏按或誤按，依錯誤次數採指數型下降</strong>（漏按每次衰減係數約 0.74、誤按每次約 0.85）。例如只有漏按、沒有誤按：漏按 1 次約 66、2 次約 49、3 次約 36、5 次約 20。間隔時間由隨機短、中、長等待組成，可能超過 1 至 2 分鐘沒有跳格。測驗中不可暫停，若瀏覽器分頁進入背景，成績將標記為中斷。這套曲線只是為符合訓練需求的自行設計，並無官方常模依據；移動速度、跳格機率與加分門檻也都是練習版假設。</p>
+    <p class="disclaimer">本測驗的 PR 為非官方模擬練習指標，僅供個人訓練參考，並非正式常模成績。</p>
   </section>
 </main>
 <script>
@@ -203,7 +203,7 @@ tr:last-child td{border-bottom:0}
    const pct=jumps+falseAlarms?Math.round(1000*hits/(jumps+falseAlarms))/10:0;
    const pr=calcPr();
    el('prValue').textContent=hiddenCount?'—':String(pr);
-   el('prText').textContent=hiddenCount?'測驗期間分頁曾切到背景或刺激顯示嚴重延遲；測驗沒有暫停，這次 PR 不具參考價值。':misses+falseAlarms===0?'全對且零誤按：基礎 90 分'+(pr>90?'，反應速度加分 +'+(pr-90):'，目前沒有速度加分')+'。':'有漏按或誤按：依錯誤次數作指數型扣分（漏按影響較大）；反應速度無法抵銷錯誤。';
+   el('prText').textContent=hiddenCount?'測驗期間曾切換到背景或發生顯示延遲，因此本次不提供有效模擬 PR。':'本次練習成績 · 僅供個人訓練參考';
    el('accuracy').textContent=pct.toFixed(1)+'%';el('hits').textContent=String(hits);el('misses').textContent=String(misses);el('falseAlarms').textContent=String(falseAlarms);
    el('meanReaction').textContent=avg===null?'—':String(Math.round(avg));el('medianReaction').textContent=median===null?'—':String(Math.round(median));
    el('hiddenCount').textContent=String(hiddenCount);el('totalJumps').textContent=String(jumps);el('totalErrors').textContent=String(errors.length);el('errorCount').textContent='（'+errors.length+' 筆）';

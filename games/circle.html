@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>FLIGHT DECK｜圓圈跳格辨識 V2.2・30 分鐘</title>
+<title>FLIGHT DECK｜圓圈跳格辨識 V2.4・30 分鐘</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color-scheme:dark;--muted:#9aa8b8;--line:#26313b}
 *{box-sizing:border-box}
@@ -65,22 +65,23 @@ tr:last-child td{border-bottom:0}
         <div class="eyebrow">FLIGHT DECK · CIRCLE TRACKING</div>
         <h1>圓圈跳格辨識</h1>
         <p>32 顆圓圈，白圈正常前進一格；若突然前進兩格、跳過一格，就立即按下 <kbd>SPACE</kbd>。</p>
-        <p>正式練習時間固定 <strong>30 分鐘</strong>。過程不顯示按鈕、分數或提示；沒有暫停功能，連續進行 30 分鐘。結束後列出錯誤與模擬 PR。</p>
+        <p>正式練習時間固定 <strong>30 分鐘</strong>。過程不顯示按鈕、分數或提示；沒有暫停功能。按 <kbd>ESC</kbd> 可提前結束並立即查看目前錯誤與成績，<strong>不能返回原場次繼續</strong>。</p>
         <p><kbd>ENTER</kbd> 開始</p>
-        <p class="tiny">正式練習開始後不可暫停；請保持此分頁在前景。長時間沒有跳格是正常設計。</p>
+        <p class="tiny">Enter 開始 · Space 作答 · Esc 提前結束並結算。請保持分頁在前景；長時間沒有跳格是正常設計。</p>
       </div>
     </div>
 </section>
   <div class="corner-note">FLIGHT DECK · PRIVATE PRACTICE · NON-OFFICIAL</div>
   <section class="report" id="report" hidden aria-live="polite">
     <div class="eyebrow">FLIGHT DECK · 30 MIN SESSION</div>
-    <h1 class="report-title">測驗完成</h1>
-    <p class="report-desc">連續 30 分鐘、不提供暫停。錯誤記錄包含未偵測到的跳格，以及沒有跳格卻按下的情況。</p>
+    <h1 class="report-title" id="reportTitle">測驗完成</h1>
+    <p class="report-desc" id="reportDesc">測驗結束後，顯示所有漏按與誤按。</p>
     <div class="scorebox">
       <div><div class="eyebrow">模擬 PR</div><div class="pr-number" id="prValue">—</div></div>
       <div class="pr-caption" id="prText"></div>
     </div>
     <div class="metric-grid">
+      <div class="metric"><strong id="elapsedTime">—</strong><small>本次練習時間</small></div>
       <div class="metric"><strong id="accuracy">—</strong><small>反應正確率</small></div>
       <div class="metric"><strong id="hits">—</strong><small>成功偵測</small></div>
       <div class="metric"><strong id="misses">—</strong><small>漏按</small></div>
@@ -96,7 +97,7 @@ tr:last-child td{border-bottom:0}
     <div class="table-wrap" id="tableWrap"><table><thead><tr><th>時間</th><th>類型</th><th>當時白圈位置</th><th>說明</th></tr></thead><tbody id="errorRows"></tbody></table></div>
     <div class="actions">
       <button id="downloadCsv" class="btn">下載完整事件 CSV</button>
-      <button id="restart" class="btn primary">再次練習 30 分鐘</button>
+      <button id="restart" class="btn primary">開始新的一場 30 分鐘</button>
     </div>
     <p class="disclaimer">本測驗的 PR 為非官方模擬練習指標，僅供個人訓練參考，並非正式常模成績。</p>
   </section>
@@ -127,7 +128,7 @@ tr:last-child td{border-bottom:0}
  }
  let state='ready',position=0,stepCount=0,nextJumpStep=0,pending=null;
  let startedAt=0,nextTickAt=0,stepTimer=null,clockTimer=null,hiddenCount=0,hiddenStartedAt=null,hiddenTotalMs=0;
- let hits=0,misses=0,falseAlarms=0,reactions=[],errors=[],events=[];
+ let hits=0,misses=0,falseAlarms=0,reactions=[],errors=[],events=[],exitedEarly=false;
  function gameTime(){return state==='ready'?0:Math.min(DURATION_MS,Math.max(0,performance.now()-startedAt))}
  function timeLabel(ms){const sec=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
  function paint(){rings.forEach((c,i)=>c.classList.toggle('active',i===position))}
@@ -160,7 +161,7 @@ tr:last-child td{border-bottom:0}
  }
  function begin(){
    clearTimers();position=0;stepCount=0;nextJumpStep=drawGapSteps();pending=null;
-   hits=0;misses=0;falseAlarms=0;reactions=[];errors=[];events=[];hiddenCount=0;hiddenStartedAt=null;hiddenTotalMs=0;
+   hits=0;misses=0;falseAlarms=0;reactions=[];errors=[];events=[];exitedEarly=false;hiddenCount=0;hiddenStartedAt=null;hiddenTotalMs=0;
    paint();startedAt=performance.now();nextTickAt=startedAt+STEP_MS;setState('running');
    scheduleNextTick();
    clockTimer=setInterval(()=>{if(gameTime()>=DURATION_MS)finish()},100);
@@ -188,9 +189,12 @@ tr:last-child td{border-bottom:0}
    const penalty=0.30*misses+0.16*falseAlarms;
    return Math.min(89,Math.max(1,Math.floor(90*Math.exp(-penalty))));
  }
- function finish(){
+ function finish(reason='time'){
    if(state!=='running')return;
-   const endedAt=gameTime();clearTimers();
+   const endedAt=gameTime();
+   exitedEarly=reason==='escape' && endedAt<DURATION_MS;
+   clearTimers();
+   if(exitedEarly)events.push({kind:'按 ESC 提前結束',time:endedAt,position:position+1,reaction:''});
    if(hiddenStartedAt!==null){hiddenTotalMs+=performance.now()-hiddenStartedAt;hiddenStartedAt=null}
    // 時間剛好結束、最後一題尚未完整展示一個步進間隔時，不算作漏按。
    if(pending&&!pending.answered&&endedAt-pending.at<STEP_MS){
@@ -202,29 +206,41 @@ tr:last-child td{border-bottom:0}
    const median=sorted.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):null;
    const pct=jumps+falseAlarms?Math.round(1000*hits/(jumps+falseAlarms))/10:0;
    const pr=calcPr();
-   el('prValue').textContent=hiddenCount?'—':String(pr);
-   el('prText').textContent=hiddenCount?'測驗期間曾切換到背景或發生顯示延遲，因此本次不提供有效模擬 PR。':'本次練習成績 · 僅供個人訓練參考';
+   el('reportTitle').textContent=exitedEarly?'已提前結束':'測驗完成';
+   el('reportDesc').textContent=exitedEarly
+     ? '你已按 ESC 結束本次練習，無法回到原場次。以下是退出當下累積的錯誤與成績；未完成 30 分鐘，僅供練習參考。'
+     : '30 分鐘測驗已結束。錯誤紀錄包含漏按與誤按。';
+   el('elapsedTime').textContent=timeLabel(endedAt);
+   el('prValue').textContent=hiddenCount||jumps===0?'—':String(pr);
+   el('prText').textContent=hiddenCount
+     ? '練習期間曾切換至背景或發生顯示延遲，本次不提供有效模擬 PR。'
+     : jumps===0
+     ? '目前尚無已完成的跳格事件，無法計算模擬 PR。'
+     : exitedEarly
+     ? '截至提前結束的模擬 PR · 非完整 30 分鐘成績'
+     : '本次練習成績 · 僅供個人訓練參考';
    el('accuracy').textContent=pct.toFixed(1)+'%';el('hits').textContent=String(hits);el('misses').textContent=String(misses);el('falseAlarms').textContent=String(falseAlarms);
    el('meanReaction').textContent=avg===null?'—':String(Math.round(avg));el('medianReaction').textContent=median===null?'—':String(Math.round(median));
    el('hiddenCount').textContent=String(hiddenCount);el('totalJumps').textContent=String(jumps);el('totalErrors').textContent=String(errors.length);el('errorCount').textContent='（'+errors.length+' 筆）';
    el('emptyErrors').hidden=errors.length>0;el('tableWrap').hidden=errors.length===0;
    const tbody=el('errorRows');tbody.replaceChildren();
    for(const err of errors){const tr=document.createElement('tr');for(const value of [timeLabel(err.time),err.kind,String(err.position).padStart(2,'0')+' / 32',err.detail]){const td=document.createElement('td');td.textContent=value;tr.appendChild(td)}tbody.appendChild(tr)}
-   setState('finished');document.title='FLIGHT DECK｜測驗完成 · '+(hiddenCount?'中斷':'模擬 PR '+pr);
+   setState('finished');document.title='FLIGHT DECK｜'+(exitedEarly?'已提前結束':'測驗完成')+' · '+(hiddenCount?'中斷':jumps===0?'無跳格事件':'模擬 PR '+pr);
    window.scrollTo({top:0,behavior:'instant'});
  }
  function downloadCsv(){
    const rows=[['時間','事件','白圈位置 (1–32)','反應時間 (ms)'],...events.map(e=>[timeLabel(e.time),e.kind,e.position,e.reaction])];
    const csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-   const a=document.createElement('a');a.href=url;a.download='circle_tracking_30min_results.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+   const a=document.createElement('a');a.href=url;a.download=exitedEarly?'circle_tracking_early_exit_results.csv':'circle_tracking_30min_results.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  }
  document.addEventListener('keydown',e=>{
+   if(state==='running'&&e.code==='Escape'){e.preventDefault();finish('escape');return}
    if(e.repeat)return;
    if(e.code==='Enter'&&state==='ready'){e.preventDefault();begin();return}
    if(e.code==='Space'&&state==='running'){e.preventDefault();respond()}
  });
- el('restart').addEventListener('click',()=>{document.title='FLIGHT DECK｜圓圈跳格辨識 V2.2・30 分鐘';begin()});
+ el('restart').addEventListener('click',()=>{document.title='FLIGHT DECK｜圓圈跳格辨識 V2.4・30 分鐘';begin()});
  el('downloadCsv').addEventListener('click',downloadCsv);
  document.addEventListener('visibilitychange',()=>{
    if(state!=='running')return;

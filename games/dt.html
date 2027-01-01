@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DT Determination Test｜自動動態調速＋高低音 V4.1</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#111;color:#e8e8e8;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
+main{max-width:610px;margin:0 auto;padding:24px 14px 38px}
+.title{font-size:12px;font-weight:700;letter-spacing:.13em;color:#acb0b8;margin-bottom:12px}
+.screen{width:100%;max-width:480px;margin:0 auto;aspect-ratio:4/3;background:#000;overflow:hidden}
+.screen svg{width:100%;height:100%;display:block}
+.controls{max-width:480px;margin:17px auto 0;display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+button,select{font:inherit;font-size:13px;min-height:38px;padding:7px 13px;border-radius:8px;border:1px solid #414141;background:#252525;color:#f5f5f5;cursor:pointer}
+button.primary{background:#ececec;color:#111;border-color:#ececec;font-weight:700}
+button:hover,select:hover{border-color:#aaa}
+.metrics{max-width:480px;margin:10px auto 0;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#959595}
+.note{max-width:480px;margin:14px auto 0;color:#929292;font-size:12px;line-height:1.65}
+.grid-stats{max-width:480px;margin:13px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat-card{background:#202020;border:1px solid #343434;border-radius:9px;padding:10px 12px;min-width:0}
+.stat-card label{display:block;font-size:11px;color:#999;margin-bottom:4px}
+.stat-card strong{font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-card small{font-size:11px;color:#949494;margin-left:4px}
+.chart-box{max-width:480px;margin:13px auto 0;border:1px solid #343434;background:#1b1b1b;border-radius:10px;padding:12px}
+.chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.chart-head b{font-size:13px}.chart-head small{font-size:11px;color:#999}
+.chart-box svg{display:block;width:100%;height:auto}
+ .sound-tools{max-width:480px;margin:14px auto 0;background:#1e1e1e;border:1px solid #393939;border-radius:10px;padding:12px 14px}
+.sound-tools .sound-head{font-size:13px;font-weight:700;color:#dedede;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sound-tools .sound-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.sound-tools button{background:#2e2e2e}
+.sound-tools input[type=range]{accent-color:#7bc6a4;max-width:130px;width:27vw;vertical-align:middle}
+.sound-tools label{display:flex;gap:6px;align-items:center;color:#bcbcbc;font-size:12px}
+.sound-tools small{color:#888;font-size:11px;display:block;margin-top:8px;line-height:1.5}
+.metrics span{white-space:nowrap}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:450px){.stat-card{padding:9px 7px}.stat-card strong{font-size:17px}}
+@media(max-width:450px){main{padding:15px 8px 28px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="title">DT DETERMINATION TEST · 自適應訓練 V4</div>
+ <div class="screen" aria-label="DT 打地鼠測驗畫面，深灰背景，兩排各五個灰色圓燈，底部左右各一個灰色踏板">
+  <svg id="dtScene" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+   <rect width="480" height="360" fill="#000"/>
+   <rect x="0" y="45" width="480" height="270" fill="#282828"/>
+   <g id="lamps">
+    <circle data-circle="0" cx="86.5" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="1" cx="164" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="2" cx="241.5" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="3" cx="319" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="4" cx="396.5" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="5" cx="86.5" cy="189.5" r="34" fill="#808080"/>
+    <circle data-circle="6" cx="164" cy="189.5" r="34" fill="#808080"/>
+    <circle data-circle="7" cx="241.5" cy="189.5" r="34" fill="#ff0800"/>
+    <circle data-circle="8" cx="319" cy="189.5" r="34" fill="#808080"/>
+    <circle data-circle="9" cx="396.5" cy="189.5" r="34" fill="#808080"/>
+   </g>
+   <rect id="pedal-left" x="14.5" y="250.5" width="38" height="55" rx="6" fill="#808080"/>
+   <rect id="pedal-right" x="430" y="250.5" width="39" height="55" rx="6" fill="#808080"/>
+  </svg>
+ </div>
+ <div class="controls">
+  <button id="toggle" class="primary" type="button">開始訓練</button>
+  <button id="reset" type="button">重設</button>
+  <button id="quick" type="button" title="測試自適應調速，無須知道對應鍵">模擬按下（只測速度）</button>
+ </div>
+ <div class="metrics"><span id="detail">準備開始</span><span id="stats">0 題</span></div>
+ <div class="grid-stats">
+   <div class="stat-card"><label>目前出題間隔</label><strong id="interval">1.50</strong><small>秒</small></div>
+   <div class="stat-card"><label>已反應／漏按</label><strong id="react-count">0 / 0</strong></div>
+   <div class="stat-card"><label>平均反應</label><strong id="mean-rt">—</strong><small>毫秒</small></div>
+ </div>
+ <div class="chart-box">
+  <div class="chart-head"><b>學習曲線 · 出題間隔</b><small>越低代表節奏越快</small></div>
+  <svg id="curve" viewBox="0 0 452 120" role="img" aria-label="最近自動調速紀錄：間隔越小表示速度越快">
+    <line x1="20" x2="438" y1="20" y2="20" stroke="#303030" stroke-dasharray="4 5"/>
+    <line x1="20" x2="438" y1="58" y2="58" stroke="#303030" stroke-dasharray="4 5"/>
+    <line x1="20" x2="438" y1="96" y2="96" stroke="#303030" stroke-dasharray="4 5"/>
+    <path id="curve-line" fill="none" stroke="#77cbad" stroke-width="2.5" stroke-linejoin="round" d="M 20 48"/>
+    <circle id="curve-dot" cx="20" cy="48" r="3.6" fill="#9df0cd"/>
+  </svg>
+  <div class="metrics" style="margin:0"><span id="pace-comment">初始速度 · 逐步評估是否跟得上</span><span id="accuracy">正確 0 / 答錯 0</span></div>
+ </div>
+ <div class="sound-tools">
+  <div class="sound-head"><span>音訊檢查（訓練前）</span><span id="audio-state" style="font-size:11px;color:#a9a9a9;font-weight:400">尚未啟用</span></div>
+  <div class="sound-controls">
+   <button id="test-high" type="button">試聽高音</button>
+   <button id="test-low" type="button">試聽低音</button>
+   <label>音量 <input type="range" id="volume" min="0" max="100" value="45" aria-label="音效音量"><span id="volume-label">45%</span></label>
+  </div>
+  <small>播放前先用試聽確認兩種音高；正式訓練的聲音題只會播音效，畫面不會亮任何燈，也不會顯示高／低答案。試聽在訓練進行時會停用。</small>
+ </div>
+ <div class="note">系統從<strong>固定的溫和初速</strong>開始，每 6 題依「是否及時按下」微調一次：跟得上就逐步加快；跟不上則稍微放慢，再嘗試提高速度。<strong>按錯也算有反應</strong>，但另外記錄答題正誤。畫面外的「模擬按下」只測速度，正式按鍵依 V5 全域控制盤設定（預設 R/B/Y/G/T 代表紅／藍／黃／綠／白、Q/E 代表左右踏板；PS4 同理）。約 50% 為顏色燈、30% 為左右踏板、20% 為突然出現的高／低音；每題只會有<strong>其中一種刺激</strong>。練習預設：<strong>數字 1＝高音，數字 2＝低音</strong>（對應正版控制盤下排黑鍵 1、2；若連接 PS4，須在統一控制盤頁替這兩鍵綁定搖桿按鈕）。高低音實際頻率、出現比例及自適應算法均為練習近似值，並非正版題庫或評分程式。</div>
+</main>
+<script>
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const root=$('dtScene');
+ const lamps=[...root.querySelectorAll('[data-circle]')];
+ const pedals=[$('pedal-left'),$('pedal-right')];
+ const toggle=$('toggle'),detail=$('detail'),stats=$('stats');
+ const palette=[['red','紅','#ff0800'],['blue','藍','#1267ff'],['whiteTop','白','#fff'],['yellow','黃','#ffe600'],['green','綠','#0fd338']];
+ const INITIAL=1500,MIN_DELAY=380,MAX_DELAY=2000,BLOCK=6;
+ const STIMULUS_WEIGHTS={lamp:.50,pedal:.30,tone:.20};
+ const defaultButtons={
+  blue:{key:'KeyB',pad:2},red:{key:'KeyR',pad:1},yellow:{key:'KeyY',pad:3},green:{key:'KeyG',pad:0},
+  whiteTop:{key:'KeyT',pad:8},pedalLeft:{key:'KeyQ',pad:6},pedalRight:{key:'KeyE',pad:7},
+  num1:{key:'Digit1',pad:null},num2:{key:'Digit2',pad:null}
+ };
+ function bindings(){
+  const b=JSON.parse(JSON.stringify(defaultButtons));
+  try{
+   const stored=JSON.parse(localStorage.getItem('flightdeck_v5_physical_controls')||'null');
+   if(stored?.buttons)for(const id of Object.keys(b)){
+     const x=stored.buttons[id]; if(!x)continue;
+     if(typeof x.key==='string'||x.key===null)b[id].key=x.key;
+     if(Number.isInteger(x.pad)||x.pad===null)b[id].pad=x.pad;
+   }
+  }catch{}
+  return b;
+ }
+ let inputMap=bindings(),timer=null,running=false,current=null,previous=-1,delay=INITIAL;
+ let count=0,reacted=0,missed=0,correct=0,wrong=0,rtSum=0,block=[],history=[INITIAL];
+ let padPrev=[];
+ let audioCtx=null,toneVoice=null,audioAvailable=false,toneCount=0,visualCount=0,pedalCount=0;
+ function setAudioState(msg,ok){$('audio-state').textContent=msg;$('audio-state').style.color=ok?'#8ccba9':'#b0b0b0';}
+ async function initAudio(){
+   try{
+     if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error('AudioContext unsupported');audioCtx=new Ctx();}
+     if(audioCtx.state==='suspended')await audioCtx.resume();
+     audioAvailable=audioCtx.state==='running';
+     setAudioState(audioAvailable?'音效可用':'無法播放聲音',audioAvailable);
+     return audioAvailable;
+   }catch(err){audioAvailable=false;setAudioState('目前無法播放聲音',false);return false;}
+ }
+ function silenceTone(){
+   if(!toneVoice)return;
+   const v=toneVoice;toneVoice=null;
+   try{const t=v.ctx.currentTime;v.gain.gain.cancelScheduledValues(t);v.gain.gain.setValueAtTime(Math.max(.00001,v.gain.gain.value),t);v.gain.gain.exponentialRampToValueAtTime(.00001,t+.012);v.osc.stop(t+.017);}catch{}
+ }
+ function playTone(which){
+   if(!audioAvailable||!audioCtx||audioCtx.state!=='running')return;
+   silenceTone();
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime;
+   const amount=Number($('volume').value)/100;
+   osc.type='sine';osc.frequency.value=which==='high'?880:260;
+   gain.gain.setValueAtTime(.00001,t);gain.gain.exponentialRampToValueAtTime(Math.max(.00002,amount*.16),t+.015);
+   gain.gain.setValueAtTime(Math.max(.00002,amount*.16),t+.19);
+   gain.gain.exponentialRampToValueAtTime(.00001,t+.30);
+   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+.31);
+   toneVoice={ctx:audioCtx,osc,gain};osc.onended=()=>{if(toneVoice?.osc===osc)toneVoice=null;try{osc.disconnect();gain.disconnect();}catch{}};
+ }
+ function setTestButtons(disabled){$('test-high').disabled=disabled;$('test-low').disabled=disabled;}
+ function chooseStimulus(){
+   const n=Math.random();
+   if(n<STIMULUS_WEIGHTS.lamp){
+     const position=Math.floor(Math.random()*10);
+     const color=palette[Math.floor(Math.random()*palette.length)];
+     return {kind:'lamp',position,color:color[2],label:color[1],action:color[0]};
+   }
+   if(n<STIMULUS_WEIGHTS.lamp+STIMULUS_WEIGHTS.pedal){
+     const position=10+Math.floor(Math.random()*2);
+     return {kind:'pedal',position,action:position===10?'pedalLeft':'pedalRight'};
+   }
+   // If audio is unavailable, never test an inaudible stimulus.
+   if(!audioAvailable)return chooseVisualOnly();
+   const tone=Math.random()<.5?'high':'low';
+   return {kind:'tone',tone,position:-1,action:tone==='high'?'num1':'num2'};
+ }
+ function chooseVisualOnly(){
+   if(Math.random()<STIMULUS_WEIGHTS.lamp/(STIMULUS_WEIGHTS.lamp+STIMULUS_WEIGHTS.pedal)){const position=Math.floor(Math.random()*10),color=palette[Math.floor(Math.random()*palette.length)];return {kind:'lamp',position,color:color[2],label:color[1],action:color[0]};}
+   const position=10+Math.floor(Math.random()*2);return {kind:'pedal',position,action:position===10?'pedalLeft':'pedalRight'};
+ }
+ function clearLamps(){lamps.forEach(el=>el.setAttribute('fill','#808080'));pedals.forEach(el=>el.setAttribute('fill','#808080'));}
+ function drawStimulus(e){
+  silenceTone();clearLamps();
+  detail.textContent='觀察／聆聽並反應'; // 不洩漏高音或低音的答案
+  if(e.kind==='lamp')lamps[e.position].setAttribute('fill',e.color);
+  else if(e.kind==='pedal')pedals[e.position-10].setAttribute('fill','#fff');
+  else if(e.kind==='tone')playTone(e.tone); // 純聲音事件：整個畫面維持灰色
+ }
+ function updateStats(){
+  $('interval').textContent=(delay/1000).toFixed(2);
+  $('react-count').textContent=reacted+' / '+missed;
+  $('mean-rt').textContent=reacted?Math.round(rtSum/reacted):'—';
+  $('accuracy').textContent='正確 '+correct+' / 答錯 '+wrong;
+  stats.textContent=count+' 題';
+ }
+ function drawCurve(){
+  const vals=history.slice(-28),min=350,max=2100;
+  const px=i=>20+(vals.length===1?0:i/(vals.length-1)*418);
+  const py=v=>100-(v-min)/(max-min)*78;
+  $('curve-line').setAttribute('d',vals.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)).join(' '));
+  $('curve-dot').setAttribute('cx',px(vals.length-1));$('curve-dot').setAttribute('cy',py(vals.at(-1)));
+ }
+ function adapt(){
+  if(block.length<BLOCK)return;
+  const answered=block.filter(x=>x.responded).length;
+  const avg=answered?block.reduce((sum,x)=>sum+(x.rt||0),0)/answered:Infinity;
+  let reason='維持節奏';
+  // 只根據是否成功跟上和反應時間調速。作答正誤仍獨立記錄，不影響加速。
+  if(answered>=5 && avg<delay*0.84){delay=Math.max(MIN_DELAY,Math.round(delay*.93));reason='跟得上 · 稍微加速';}
+  else if(answered<=3){delay=Math.min(MAX_DELAY,Math.round(delay*1.12));reason='反應跟不上 · 稍微放慢';}
+  else if(answered===4 || (answered>=5 && avg>=delay*.94)){delay=Math.min(MAX_DELAY,Math.round(delay*1.06));reason='接近極限 · 小幅放慢';}
+  $('pace-comment').textContent=reason+' · 最近 '+answered+'/'+BLOCK+' 題有反應';
+  history.push(delay);block=[];drawCurve();updateStats();
+ }
+ function resolveCurrent(){
+  if(!current)return;
+  if(!current.responded)missed++;
+  block.push({responded:current.responded,rt:current.rt});
+  current=null;adapt();updateStats();
+ }
+ function next(){
+  if(!running)return;
+  resolveCurrent();
+  let item=chooseStimulus();
+  // Avoid exact same position on consecutive visual trials, but allow audio to interrupt naturally.
+  if(item.kind!=='tone'&&item.position===previous){for(let i=0;i<8&&item.position===previous;i++)item=chooseStimulus();}
+  previous=item.kind==='tone'?-1:item.position;
+  if(item.kind==='tone')toneCount++;else if(item.kind==='pedal')pedalCount++;else visualCount++;
+  current={...item,responded:false,rt:null,shownAt:performance.now()};
+  count++;drawStimulus(current);updateStats();
+  timer=setTimeout(next,delay);
+ }
+ function respond(action){
+  if(!running||!current||current.responded)return;
+  const rt=Math.max(0,Math.round(performance.now()-current.shownAt));
+  current.responded=true;current.rt=rt;reacted++;rtSum+=rt;
+  if(action!=='demo'){
+   if(action===current.action)correct++;else wrong++;
+  }
+  updateStats();
+ }
+ function stop(){
+  running=false;clearTimeout(timer);timer=null;silenceTone();setTestButtons(false);toggle.textContent='繼續訓練';
+  if(current){ // 暫停保留本題已完成的反應；未完成不記漏按。
+    if(current.responded){block.push({responded:true,rt:current.rt});adapt();}
+    current=null;
+  }
+  detail.textContent='已暫停';clearLamps();updateStats();
+ }
+ async function start(){
+  if(running)return;
+  await initAudio();
+  if(running)return;
+  inputMap=bindings();running=true;setTestButtons(true);toggle.textContent='暫停訓練';next();
+ }
+ function reset(){
+  running=false;clearTimeout(timer);timer=null;silenceTone();setTestButtons(false);count=reacted=missed=correct=wrong=rtSum=toneCount=visualCount=pedalCount=0;
+  block=[];history=[INITIAL];delay=INITIAL;previous=-1;current=null;
+  toggle.textContent='開始訓練';detail.textContent='準備開始';
+  $('pace-comment').textContent='初始速度 · 逐步評估是否跟得上';
+  clearLamps();lamps[7].setAttribute('fill','#ff0800');
+  updateStats();drawCurve();
+ }
+ toggle.addEventListener('click',()=>running?stop():void start());
+ $('test-high').addEventListener('click',async()=>{if(!running&&await initAudio())playTone('high');});
+ $('test-low').addEventListener('click',async()=>{if(!running&&await initAudio())playTone('low');});
+ $('volume').addEventListener('input',()=>$('volume-label').textContent=$('volume').value+'%');
+ $('reset').addEventListener('click',reset);
+ $('quick').addEventListener('click',()=>respond('demo'));
+ window.addEventListener('keydown',e=>{
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  const target=Object.keys(inputMap).find(id=>inputMap[id].key===e.code);
+  if(target){e.preventDefault();respond(target);}
+ });
+ function pollPad(){
+  try{
+   const g=Array.from(navigator.getGamepads?.()||[]).find(x=>x&&x.connected);
+   if(g){
+     g.buttons.forEach((b,i)=>{
+       if(b.pressed&&!padPrev[i]){
+         const target=Object.keys(inputMap).find(id=>inputMap[id].pad===i);
+         if(target)respond(target);
+       }
+     });
+     padPrev=g.buttons.map(x=>x.pressed);
+   }else padPrev=[];
+  }catch{}
+  requestAnimationFrame(pollPad);
+ }
+ requestAnimationFrame(pollPad);
+ window.addEventListener('pagehide',()=>{clearTimeout(timer);silenceTone();running=false;});
+ reset();
+ // Expose minimal debug state for deterministic local QA only, no user controls depend on it.
+ window.__dtTrainingSnapshot=()=>({count,reacted,missed,correct,wrong,delay,history:history.slice(),running,stimuli:{visual:visualCount,pedal:pedalCount,audio:toneCount},audioAvailable,currentKind:current?.kind, currentAction:current?.action});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLIGHT DECK V4｜六頁刪數字 × PS4 控制盤設定</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--paper:#131d32;--surface:#18243c;--border:#2d3d5b;--text:#f0f5ff;--muted:#a8b8d1;--cyan:#70d2ed;--gold:#f8ce73;--ok:#6ddcaf;--err:#f79e9b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+body{background-image:radial-gradient(circle at 8% -12%,#273e67 0,transparent 32%),radial-gradient(circle at 100% 0%,#17294c 0,transparent 35%)}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7dd9ff;outline-offset:2px}
+.hidden{display:none!important}
+.wrap{width:min(1160px,calc(100% - 30px));margin:0 auto}
+header{display:flex;gap:18px;justify-content:space-between;align-items:center;border-bottom:1px solid #2d3d5b;padding:17px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.brand-logo{border:1px solid #7db0e0;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;font-size:21px;color:#8dc8fb}
+.brand b{letter-spacing:.18em;font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;margin-top:3px}
+nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}nav button{border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 13px;border-radius:9px;font-weight:650;font-size:13px}nav button[aria-current="page"]{background:#223754;color:#fff;border-color:#426184}
+main{padding:29px 0 55px}
+h1{font-size:clamp(24px,4vw,37px);letter-spacing:.01em;line-height:1.25;margin:0 0 12px}h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0}
+p{color:var(--muted);line-height:1.75;margin:9px 0}.eyebrow{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.16em;color:var(--cyan);margin-bottom:11px}
+button.primary{border:1px solid #efce7c;background:#f1c971;color:#1d2534;font-weight:750;border-radius:10px;padding:12px 19px}
+button.secondary{border:1px solid #435b7f;background:#233756;color:#ebf4ff;border-radius:10px;padding:11px 16px;font-weight:650}
+button.outline{border:1px solid #486181;background:#131e33;color:#d7e7fa;border-radius:9px;padding:9px 12px;font-size:13px}
+button.ghost{border:1px solid #334962;background:#182940;color:#f0f5ff;border-radius:8px;padding:7px 10px;font-size:12px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:20px;align-items:stretch;margin-bottom:25px}
+.panel{background:rgba(18,28,48,.86);border:1px solid var(--border);border-radius:17px;padding:22px}
+.info-card{display:flex;flex-direction:column;justify-content:center;gap:13px}.info-stat{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2d405a;padding-bottom:10px;color:#d4e0f0;font-size:14px}.info-stat strong{font-size:19px;color:#fff}
+.hint{border-left:3px solid #87bed9;padding:8px 14px;background:#192942;border-radius:0 7px 7px 0;color:#bfccda;font-size:13px;line-height:1.8}
+.hint strong{color:#eef5ff}.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+.game-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.page-dots{display:flex;gap:7px}.page-dot{height:29px;min-width:32px;display:grid;place-items:center;border-radius:8px;background:#1a2940;color:#b4c5df;border:1px solid #344562;font-size:12px;font-weight:700}
+.page-dot.current{border-color:#e1c27f;background:#3b3440;color:#ffe7ad}.page-dot.done{background:#153d35;border-color:#2e8d6d;color:#9ae4c1}
+.status-line{font-size:13px;color:#bbcbe0}.status-line strong{color:#f3f8ff}
+.screen-shell{background:#202c42;border-radius:13px;border:1px solid #405773;padding:10px;box-shadow:0 18px 35px #0004}
+#game-svg{display:block;width:100%;aspect-ratio:960/540;background:#fff;border-radius:3px;user-select:none;touch-action:manipulation}
+#game-svg .number-cell{cursor:pointer}
+#game-svg .number-cell:focus-visible rect{stroke:#2674c5;stroke-width:3}
+#game-svg .number-cell:hover rect{fill:#e9f5ff}
+#game-svg .svg-next{cursor:pointer}
+#game-svg .svg-next:hover rect{fill:#b9bdc7}
+#game-svg .svg-disabled{opacity:.7}
+.tool-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tool-row .tool-hint{font-size:13px;color:#aabdd3;flex:1;min-width:220px}
+.mini-stat{font-size:13px;color:#d9e7f4;background:#192942;border:1px solid #304762;border-radius:10px;padding:10px 13px}
+.mini-stat strong{color:var(--gold)}
+.key-help{font-size:12px;color:#9cadc4;line-height:1.8;margin-top:10px}
+.footer-note{margin:20px 0 0;font-size:12px;color:#90a4bc;line-height:1.8}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.result-grid>div{background:#192a44;border:1px solid #34516b;border-radius:12px;padding:14px}.result-grid strong{display:block;font-size:27px;margin-top:8px}.result-grid span{font-size:12px;color:#b4c8df}
+.bar-track{height:9px;background:#2a3d58;border-radius:20px;overflow:hidden}.bar-fill{background:#f2c86f;height:100%;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #32445d;text-align:left;padding:10px 8px}th{font-size:12px;color:#afc3d6}td{color:#dfebfb}
+.settings-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-bottom:18px}.setting-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 18px}
+.setting-tab{border:1px solid #344963;background:#152440;color:#b6cae1;border-radius:8px;padding:9px 13px;font-size:13px}.setting-tab.active{background:#315474;color:#fff;border-color:#6592ad}
+.config-panel{background:#121e32;border:1px solid #334c69;border-radius:14px;margin-bottom:15px;overflow:hidden}
+.config-head{padding:14px 17px;background:#1b2d46;border-bottom:1px solid #364a62}.config-head p{font-size:12px;margin:5px 0 0}
+.config-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(140px,1fr) minmax(140px,1fr);gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #293b54}
+.config-row:last-child{border-bottom:0}.config-label strong{display:block;font-size:13px}.config-label small{display:block;color:#9eb3cc;font-size:11px;margin-top:4px;line-height:1.5}
+.bindings{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.bindings button.bind-btn{background:#22334e;border:1px solid #526680;color:#f4f9ff;padding:9px 10px;border-radius:8px;min-width:118px;text-align:left;font-size:12px}
+.bindings button.clear-btn{background:transparent;border:0;color:#8fa4b9;font-size:16px;padding:3px 5px}
+.binding-heading{display:grid;grid-template-columns:minmax(160px,1fr) minmax(140px,1fr) minmax(140px,1fr);gap:12px;padding:9px 16px;background:#142238;color:#a7bfd4;font-size:12px}
+.controller-strip{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;align-items:center;background:#16263e;border:1px solid #34516d;padding:15px;border-radius:11px;margin-bottom:18px}
+.controller-strip b{font-size:13px}.controller-strip small{font-size:12px;color:#9dabc0;display:block;margin-top:4px}
+.status-bulb{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#a6a6a6}.status-bulb.online{background:#5bd5a3;box-shadow:0 0 10px #5bd5a355}
+.capture-box{background:#354567;border:1px solid #8bc6fa;color:#fff;padding:14px 16px;border-radius:11px;margin-bottom:18px;display:flex;gap:16px;justify-content:space-between;align-items:center}
+.device-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.device-setting{display:flex;flex-direction:column;gap:6px;color:#c5d5e8;font-size:12px;background:#172842;border:1px solid #334b68;border-radius:10px;padding:13px}.device-setting input,.device-setting select{accent-color:#e6bf65;background:#273953;color:#f3f7ff;border:1px solid #49617e;border-radius:6px;padding:7px}
+.axis-row{font-size:12px;color:#bdd0e8;display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+.warning{color:#ffdc9e;font-size:12px;margin-top:8px}.empty-note{padding:22px;text-align:center;color:#b8c9db;font-size:13px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.config-row{grid-template-columns:1fr;gap:7px}.binding-heading{grid-template-columns:1fr 1fr}.binding-heading span:first-child{display:none}.device-settings{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,1fr)}.config-row .bindings{padding-bottom:5px}.panel{padding:17px}.wrap{width:min(100% - 18px,1160px)}}
+@media(max-width:450px){.result-grid{grid-template-columns:1fr 1fr}.info-stat strong{font-size:16px}nav button{padding:8px 9px}.screen-shell{padding:4px}.page-dots{gap:3px}.page-dot{min-width:24px;height:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="brand-logo">✈</div><div><b>FLIGHT DECK</b><small>VIENNA PRACTICE · V4</small></div></div>
+  <nav aria-label="功能選單">
+    <button id="nav-home" data-view="home" aria-current="page">首頁</button>
+    <button id="nav-game" data-view="game">刪數字訓練</button>
+    <button id="nav-settings" data-view="settings">控制盤設定</button>
+    <button id="nav-results" data-view="results">練習紀錄</button>
+  </nav>
+</header>
+<main>
+<section id="view-home">
+ <div class="hero">
+  <div class="panel">
+   <div class="eyebrow">VISUAL SEARCH · DIVIDED ATTENTION</div>
+   <h1>六頁刪數字測驗</h1>
+   <p>以你提供的正版體驗為依據：每頁左右兩欄各 10 行 × 5 個四位數，依左側預先劃掉的數字，刪掉右側所有相同數字。</p>
+   <div class="hint"><strong>本版先專注刪數字。</strong> 英文背景題暫不加入，因為目前沒有完整題庫。前三頁預設<strong>合計 3 分鐘</strong>；第 4–6 頁尚無確定限時規則，先以不限時練習。</div>
+   <div class="hero-actions"><button class="primary" id="home-start">開始六頁訓練</button><button class="secondary" id="home-settings">設定 PS4／鍵盤按鈕</button></div>
+  </div>
+  <div class="panel info-card">
+    <div class="info-stat"><span>練習頁數</span><strong>06</strong></div>
+    <div class="info-stat"><span>每頁數字</span><strong>10 × 5 × 2</strong></div>
+    <div class="info-stat"><span>前半段</span><strong>03:00</strong></div>
+    <div class="info-stat"><span>輸入方式</span><strong>PS4 / 鍵盤 / 滑鼠</strong></div>
+    <p style="font-size:12px">控制鍵可從設定頁自行重新綁定，設定保存在此瀏覽器。</p>
+  </div>
+ </div>
+ <div class="panel"><h2>這次修正的規則</h2><p>同一行的千位與百位一致，實際主要比較十位與個位。左側有但沒有劃掉的數字不能選；右側若出現兩個一樣的目標，兩個都要劃掉；也可能一整行不需要刪除任何數字。每頁資料固定直到重新開始，不會因為按 Next 而任意重抽已做過的頁面。</p></div>
+</section>
+<section id="view-game" class="hidden">
+ <div class="eyebrow">NUMBER CROSS-OUT · TRAINING SESSION</div>
+ <div class="game-status"><div class="page-dots" id="page-dots"></div><div class="status-line" id="game-phase">尚未開始</div></div>
+ <div class="screen-shell">
+  <svg id="game-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="刪數字測驗介面。左側是參考數字，右側是要劃除的數字，旁邊有計時器和 Next 按鈕。">
+  <rect width="960" height="540" fill="#fdfdfd"/>
+  <rect x="52" y="28" width="696" height="391" fill="#aaa" stroke="#777" stroke-width="2"/>
+  <rect x="70" y="36" width="316" height="374" fill="#fff" stroke="#ccc" stroke-width="2"/>
+  <rect x="409" y="36" width="319" height="374" fill="#fff" stroke="#ccc" stroke-width="2"/>
+  <g id="left-numbers"></g><g id="right-numbers"></g>
+  <rect x="776" y="27" width="152" height="57" fill="#aaa" stroke="#555" stroke-width="2"/>
+  <rect x="782" y="32" width="140" height="46" fill="#050505" stroke="#555" stroke-width="2"/>
+  <text id="svg-time" x="852" y="65" fill="#00a930" font-family="'Courier New',monospace" font-size="34" font-weight="bold" text-anchor="middle" letter-spacing="-2">03:00</text>
+  <g class="svg-disabled"><rect x="776" y="135" width="152" height="65" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 139H924" stroke="#eee" stroke-width="2"/><text x="852" y="174" text-anchor="middle" fill="#393939" font-size="21">Calendar</text></g>
+  <g class="svg-disabled"><rect x="776" y="226" width="152" height="65" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 230H924" stroke="#eee" stroke-width="2"/><text x="852" y="264" text-anchor="middle" fill="#393939" font-size="20">Teleph. book</text></g>
+  <g id="svg-next-btn" class="svg-next" role="button" tabindex="0" aria-label="下一頁"><rect x="776" y="351" width="152" height="68" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 355H924" stroke="#eee" stroke-width="2"/><text x="852" y="391" text-anchor="middle" fill="#393939" font-size="22">Next</text></g>
+  <rect x="52" y="427" width="876" height="102" fill="#fffde0" stroke="#999" stroke-width="2"/>
+  <g id="bottom-placeholder"><text x="490" y="480" text-anchor="middle" font-size="19" fill="#b0ad92" font-family="Arial,sans-serif"> </text></g>
+  </svg>
+ </div>
+ <div class="tool-row">
+  <button class="primary" id="game-primary">開始測驗</button>
+  <button class="secondary" id="game-next">下一頁 →</button>
+  <button class="outline" id="game-restart">重新產生六頁</button>
+  <div class="mini-stat" id="game-stats">已選 <strong>0</strong> 個</div>
+ </div>
+ <div class="key-help" id="game-help">用滑鼠點擊右側數字即可劃除；也可用方向鍵選格、空白鍵劃除、Enter 下一頁。所有按鍵都可到「控制盤設定」自訂。</div>
+ <p class="footer-note" id="game-footnote">畫面保留原參考的 600:338 寬幅比例與灰白樣式。淡黃色英文題區暫時留白，不產生未提供的英文題。非官方個人練習，不代表正式計分。</p>
+</section>
+<section id="view-settings" class="hidden">
+ <div class="settings-top"><div><div class="eyebrow">CONTROLLER CONFIGURATION</div><h1>正版控制盤 → PS4／鍵盤</h1><p>每個虛擬測驗按鍵都能對應一個鍵盤鍵和一個 PS4 搖桿按鍵。按下「重新指定」，再按實體按鈕，即可完成綁定。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="export-config" class="outline">匯出設定</button><button id="import-config" class="outline">匯入設定</button><input id="config-file" type="file" accept="application/json,.json" class="hidden"/><button id="reset-config" class="outline">恢復預設</button></div></div>
+ <div class="controller-strip"><div><b><span id="device-bulb" class="status-bulb"></span><span id="device-title">偵測搖桿中…</span></b><small id="device-sub">以 USB 或藍牙連上 PS4 搖桿後，按任一顆鍵啟用。</small></div><div><button class="outline" id="device-check">重新偵測</button></div></div>
+ <div id="capture-bar" class="capture-box hidden"><div><strong id="capture-title">等待按鍵…</strong><div style="font-size:12px;margin-top:4px;color:#c9dcf4">按 Esc 取消；PS4 請先在系統中連接搖桿。</div></div><button class="ghost" id="capture-cancel">取消</button></div>
+ <div class="setting-tabs" id="setting-tabs"></div>
+ <div id="setting-list"></div>
+ <div class="panel"><h2>操作注意事項</h2><p>PS4 DualShock 4 可以用 USB 或藍牙連接電腦，瀏覽器會讀取按鈕與類比軸。不同瀏覽器或搖桿驅動可能改變按鍵編號，因此以你實際按下的按鈕自動辨識最準確。</p><p><strong>目前這份 HTML 已把對應表實際接入「刪數字」測驗。</strong> DT、SIGNAL、圓圈跳格和 SMK 的對應也可先設定並儲存，後續整合各遊戲時再接上操作事件，不會誤稱這些舊版 HTML 已自動支援。</p></div>
+</section>
+<section id="view-results" class="hidden">
+ <div class="eyebrow">SESSION RESULTS</div><h1>六頁練習紀錄</h1>
+ <div id="results-content"></div>
+</section>
+</main>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const SVG_NS='http://www.w3.org/2000/svg';
+const LS_PREF='flightdeck_v4_controls';const LS_HISTORY='flightdeck_v4_number_history';
+const GROUPS=[
+ {id:'cross',title:'刪數字｜六頁測驗',desc:'以下按鈕在這份模擬器中已可直接操作。',actions:[
+  ['crossUp','選取格往上','右側五欄十行'],['crossDown','選取格往下','右側五欄十行'],['crossLeft','選取格往左','右側五欄十行'],['crossRight','選取格往右','右側五欄十行'],['crossMark','劃除／取消劃除','選定的右側數字'],['crossNext','下一頁','右側 Next'],['crossPause','暫停／繼續','練習專用'],['crossStart','開始新測驗','從第 1 頁開始']]},
+ {id:'dt',title:'DT｜打地鼠',desc:'先保留實體控制盤的按鈕對應，下一次整合 DT 時接入。',actions:[
+  ['dtRed','紅色燈'],['dtBlue','藍色燈'],['dtWhite','白色燈'],['dtYellow','黃色燈'],['dtGreen','綠色燈'],['dtPedalLeft','左踏板'],['dtPedalRight','右踏板'],['dtHigh','高音'],['dtLow','低音']]},
+ {id:'signal',title:'SIGNAL｜正方形辨識',desc:'偵測到四顆白點形成正方形時使用。',actions:[['signalHit','偵測按鈕']]},
+ {id:'circle',title:'圓圈跳格',desc:'白圈突然跳過一格時使用。',actions:[['circleHit','綠色反應按鈕']]},
+ {id:'smk',title:'SMK｜立披薩',desc:'類比軸控制在此頁設定，下方也可設定練習按鈕。',actions:[['smkPause','暫停／繼續'],['smkReset','重設姿態']]}
+];
+const DEFAULTS={
+ crossUp:{key:'ArrowUp',pad:12},crossDown:{key:'ArrowDown',pad:13},crossLeft:{key:'ArrowLeft',pad:14},crossRight:{key:'ArrowRight',pad:15},crossMark:{key:'Space',pad:0},crossNext:{key:'Enter',pad:5},crossPause:{key:'KeyP',pad:9},crossStart:{key:'KeyS',pad:3},
+ dtRed:{key:'KeyR',pad:1},dtBlue:{key:'KeyB',pad:0},dtWhite:{key:'KeyW',pad:2},dtYellow:{key:'KeyY',pad:3},dtGreen:{key:'KeyG',pad:5},dtPedalLeft:{key:'KeyQ',pad:6},dtPedalRight:{key:'KeyE',pad:7},dtHigh:{key:'KeyH',pad:4},dtLow:{key:'KeyL',pad:9},
+ signalHit:{key:'Space',pad:0},circleHit:{key:'Space',pad:0},smkPause:{key:'KeyP',pad:9},smkReset:{key:'KeyX',pad:3}
+};
+const DEFAULT_AXES={smkLeftX:0,smkRightX:2,smkRightY:3,smkInvertLeft:false,smkInvertRightX:false,smkInvertRightY:false,smkSensitivity:1.65,smkDeadzone:.12};
+const copy=x=>JSON.parse(JSON.stringify(x));
+function getSaved(){try{return JSON.parse(localStorage.getItem(LS_PREF))}catch{return null}}
+function loadPrefs(){const saved=getSaved();let p={buttons:copy(DEFAULTS),axes:copy(DEFAULT_AXES)};if(saved&&typeof saved==='object'){
+  for(const key in DEFAULTS){if(saved.buttons&&saved.buttons[key]){const t=saved.buttons[key];if(typeof t.key==='string'&&t.key.length<50)p.buttons[key].key=t.key;if(t.pad===null||(Number.isInteger(t.pad)&&t.pad>=0&&t.pad<40))p.buttons[key].pad=t.pad}}
+  for(const key in DEFAULT_AXES){if(saved.axes&&typeof saved.axes[key]===typeof DEFAULT_AXES[key]){let v=saved.axes[key];if(typeof v==='number'&&!Number.isFinite(v))continue;p.axes[key]=v}}
+ }return p}
+let prefs=loadPrefs();
+function savePrefs(){try{localStorage.setItem(LS_PREF,JSON.stringify(prefs))}catch{}}
+let view='home',category='cross',capture=null,previousPadButtons=[],padStatusTime=0;
+const keys={Space:'空白鍵',Enter:'Enter',Escape:'Esc',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',PageDown:'PgDn',PageUp:'PgUp',Backspace:'退格',Tab:'Tab',ShiftLeft:'左 Shift',ShiftRight:'右 Shift'};
+const padNames={0:'╳ Cross',1:'◯ Circle',2:'□ Square',3:'△ Triangle',4:'L1',5:'R1',6:'L2',7:'R2',8:'Share',9:'Options',10:'L3',11:'R3',12:'方向鍵 ↑',13:'方向鍵 ↓',14:'方向鍵 ←',15:'方向鍵 →',16:'PS',17:'Touchpad'};
+function readableKey(code){if(!code)return '未設定';return keys[code]||code.replace(/^Key/,'').replace(/^Digit/,'數字 ').replace(/^Numpad/,'數字區 ')}
+function readablePad(index){if(index===null||index===undefined)return '未設定';return (padNames[index]||'按鍵 '+index)+'  ·  #'+index}
+const allButtons=new Map(GROUPS.flatMap(g=>g.actions.map(a=>[a[0],a[1]])));
+function switchView(target){
+ if(target==='settings'&&state.started&&!state.paused&&!state.ended){state.paused=true;updatePrimary()}
+ view=target;
+ ['home','game','settings','results'].forEach(k=>{$('view-'+k).classList.toggle('hidden',k!==target);$('nav-'+k).setAttribute('aria-current',k===target?'page':'false')});
+ if(target==='settings'){renderSettings();updateDevice()}
+ if(target==='results')renderResults();
+ if(target==='game'){updateGameHead();drawPage()}
+}
+for(const b of document.querySelectorAll('nav button[data-view]'))b.addEventListener('click',()=>switchView(b.dataset.view));
+$('home-start').addEventListener('click',()=>{startNew();switchView('game')});
+$('home-settings').addEventListener('click',()=>switchView('settings'));
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))}
+function updateDevice(){
+ const pads=(navigator.getGamepads?navigator.getGamepads():[])||[];const gp=Array.from(pads).find(g=>g&&g.connected);
+ $('device-bulb').classList.toggle('online',!!gp);
+ $('device-title').textContent=gp?'已連接：'+gp.id:'未偵測到 PS4／其他搖桿';
+ $('device-sub').textContent=gp?'按鈕 '+gp.buttons.length+' 個 · 類比軸 '+gp.axes.length+' 個 · 按下實體鍵即可綁定':'以 USB 或藍牙連上搖桿，在瀏覽器按任意鍵啟用；仍可使用鍵盤設定。';
+ return gp;
+}
+$('device-check').addEventListener('click',updateDevice);
+function renderSettings(){
+ const tabs=$('setting-tabs');tabs.replaceChildren();
+ GROUPS.forEach(g=>{const b=document.createElement('button');b.textContent=g.title.split('｜')[0];b.className='setting-tab'+(category===g.id?' active':'');b.addEventListener('click',()=>{category=g.id;renderSettings()});tabs.append(b)});
+ const host=$('setting-list');host.replaceChildren();const group=GROUPS.find(g=>g.id===category);
+ const panel=document.createElement('div');panel.className='config-panel';
+ panel.innerHTML='<div class="config-head"><h3>'+escapeHTML(group.title)+'</h3><p>'+escapeHTML(group.desc)+'</p></div><div class="binding-heading"><span>正式控制盤的功能</span><span>鍵盤</span><span>PS4／USB 搖桿</span></div>';
+ for(const [action,name,note] of group.actions){
+  const row=document.createElement('div');row.className='config-row';
+  const label=document.createElement('div');label.className='config-label';label.innerHTML='<strong>'+escapeHTML(name)+'</strong>'+(note?'<small>'+escapeHTML(note)+'</small>':'');row.append(label);
+  for(const kind of ['key','pad']){
+   const container=document.createElement('div');container.className='bindings';
+   const btn=document.createElement('button');btn.className='bind-btn';btn.textContent=kind==='key'?readableKey(prefs.buttons[action].key):readablePad(prefs.buttons[action].pad);
+   btn.title='點擊後按下要綁定的'+(kind==='key'?'鍵盤按鍵':'PS4 搖桿按鈕');btn.addEventListener('click',()=>startCapture(action,kind));container.append(btn);
+   const clear=document.createElement('button');clear.className='clear-btn';clear.textContent='×';clear.title='清除這個對應';clear.setAttribute('aria-label','清除 '+name+' 的'+(kind==='key'?'鍵盤':'搖桿')+'設定');clear.addEventListener('click',()=>{prefs.buttons[action][kind]=null;savePrefs();renderSettings()});container.append(clear);row.append(container);
+  }
+  panel.append(row);
+ }
+ host.append(panel);
+ if(category==='smk')renderAxes(host);
+ const p=document.createElement('p');p.className='footer-note';p.textContent='設定儲存在本機瀏覽器的 localStorage；如果換電腦或使用其他瀏覽器，可用「匯出設定／匯入設定」轉移。';host.append(p);
+}
+function renderAxes(host){
+ const panel=document.createElement('div');panel.className='panel';
+ const opts=Array.from({length:8},(_,i)=>'<option value="'+i+'">類比軸 '+i+'</option>').join('');
+ panel.innerHTML='<h2>SMK 搖桿軸與靈敏度</h2><p>常見 PS4 配置：左搖桿左右＝軸 0；右搖桿左右＝軸 2；右搖桿上下＝軸 3。建議連接後依即時數值校正。</p><div class="device-settings">'+[
+  ['smkLeftX','左手：橫向 X'],['smkRightX','右手：披薩傾斜'],['smkRightY','右手：遠近與大小']
+ ].map(([k,label])=>'<label class="device-setting">'+label+'<select data-axis="'+k+'">'+opts+'</select></label>').join('')+
+ '<label class="device-setting">左手高靈敏度（0.5–4）<input id="smk-sens" type="range" min="0.5" max="4" step="0.05"><span id="smk-sens-val"></span></label><label class="device-setting">死區（0–0.35）<input id="smk-deadzone" type="range" min="0" max="0.35" step="0.01"><span id="smk-deadzone-val"></span></label>'+[
+ ['smkInvertLeft','左手左右反向'],['smkInvertRightX','右手左右反向'],['smkInvertRightY','右手上下反向']
+ ].map(([k,label])=>'<label class="device-setting"><span><input type="checkbox" data-invert="'+k+'"/> '+label+'</span></label>').join('')+
+ '</div><div class="axis-row" id="live-axes">即時類比軸：請連接搖桿</div>';
+ host.append(panel);
+ for(const s of panel.querySelectorAll('select[data-axis]')){s.value=String(prefs.axes[s.dataset.axis]);s.addEventListener('change',()=>{prefs.axes[s.dataset.axis]=Number(s.value);savePrefs()})}
+ for(const c of panel.querySelectorAll('input[data-invert]')){c.checked=prefs.axes[c.dataset.invert];c.addEventListener('change',()=>{prefs.axes[c.dataset.invert]=c.checked;savePrefs()})}
+ const sens=panel.querySelector('#smk-sens'),dead=panel.querySelector('#smk-deadzone');sens.value=prefs.axes.smkSensitivity;dead.value=prefs.axes.smkDeadzone;
+ const onInput=()=>{prefs.axes.smkSensitivity=Number(sens.value);prefs.axes.smkDeadzone=Number(dead.value);panel.querySelector('#smk-sens-val').textContent=Number(sens.value).toFixed(2)+' 倍';panel.querySelector('#smk-deadzone-val').textContent=Number(dead.value).toFixed(2);savePrefs()};
+ sens.addEventListener('input',onInput);dead.addEventListener('input',onInput);onInput();
+}
+function startCapture(action,kind){capture={action,kind};$('capture-bar').classList.remove('hidden');$('capture-title').textContent='正在設定「'+allButtons.get(action)+'」的'+(kind==='key'?'鍵盤鍵':'搖桿鍵')+'…';if(kind==='pad')updateDevice()}
+function stopCapture(){capture=null;$('capture-bar').classList.add('hidden')}
+$('capture-cancel').addEventListener('click',stopCapture);
+$('reset-config').addEventListener('click',()=>{if(!confirm('確定恢復所有控制盤對應和 SMK 類比軸為預設值？'))return;prefs={buttons:copy(DEFAULTS),axes:copy(DEFAULT_AXES)};savePrefs();stopCapture();renderSettings()});
+$('export-config').addEventListener('click',()=>{const data=JSON.stringify({format:'FLIGHT_DECK_CONTROLLER_V4',buttons:prefs.buttons,axes:prefs.axes},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='flightdeck_ps4_key_mapping.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$('import-config').addEventListener('click',()=>$('config-file').click());
+$('config-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(x.format!=='FLIGHT_DECK_CONTROLLER_V4')throw Error('格式不相符');localStorage.setItem(LS_PREF,JSON.stringify(x));prefs=loadPrefs();renderSettings();alert('控制盤設定已匯入')}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}});
+// --------- 六頁遊戲資料 ---------
+const leftStart=[['1139','1136','1145','1126','1132'],['0913','0927','0922','0933','0923'],['2021','2016','2019','2013','2025'],['0015','0021','0014','0026','0029'],['1622','1614','1637','1653','1645'],['1012','1002','1008','1021','1018'],['1221','1224','1218','1219','1222'],['1455','1452','1447','1450','1449'],['1702','1709','1721','1749','1717'],['1338','1313','1317','1319','1333']];
+const rightStart=[['1146','1132','1139','1136','1126'],['0922','0933','0923','0913','0923'],['2016','2025','2013','2021','2021'],['0026','0014','0029','0014','0029'],['1653','1622','1637','1622','1614'],['1021','1018','1012','1008','1002'],['1218','1218','1219','1221','1218'],['1447','1449','1447','1449','1452'],['1702','1717','1749','1749','1709'],['1313','1319','1333','1317','1319']];
+const leftCrossStart=[[1,4],[2,4],[0,4],[2,4],[0,1,4],[1,3],[0,2],[2,4],[3],[3,4]];
+const state={started:false,paused:true,ended:false,timedOut:false,remaining:180000,page:0,pages:[],cursor:{row:0,col:0,shown:false},elapsed:[0,0,0,0,0,0],lastTick:performance.now(),finishedAt:null};
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function makePage(first=false){
+ if(first)return {left:copy(leftStart),right:copy(rightStart),cross:copy(leftCrossStart),marked:[],done:false};
+ const left=[],right=[],cross=[];const seen=new Set();let duplicateGoal=false;
+ for(let r=0;r<10;r++){
+  let prefix;do{prefix=String(randomInt(0,99)).padStart(2,'0')}while(seen.has(prefix));seen.add(prefix);
+  const tails=shuffle(Array.from({length:100},(_,i)=>String(i).padStart(2,'0'))).slice(0,5);
+  const l=tails.map(t=>prefix+t);
+  const rates=[0,1,1,2,2,2,3,3,4];const nc=r===3?0:rates[randomInt(0,rates.length-1)];
+  const crossed=shuffle([0,1,2,3,4]).slice(0,nc).sort((a,b)=>a-b);
+  const pool=shuffle([0,1,2,3,4]);const rr=[];
+  for(let k=0;k<5;k++){
+   const v=Math.random();if(v<.68)rr.push(l[pool[randomInt(0,4)]]);
+   else rr.push(prefix+String(randomInt(0,99)).padStart(2,'0'));
+  }
+  if(r===4&&crossed.length){rr[0]=l[crossed[0]];rr[1]=l[crossed[0]];duplicateGoal=true}
+  if(r===6){ // 沒有目標的一行；仍可有未刪除的左側數字
+   crossed.length=0;
+  }
+  left.push(l);right.push(shuffle(rr));cross.push(crossed);
+ }
+ return {left,right,cross,marked:[],done:false};
+}
+function createPages(){return Array.from({length:6},(_,i)=>makePage(i===0))}
+function startNew(){
+ state.started=true;state.paused=false;state.ended=false;state.timedOut=false;state.remaining=180000;state.page=0;state.pages=createPages();state.cursor={row:0,col:0,shown:false};state.elapsed=[0,0,0,0,0,0];state.lastTick=performance.now();state.finishedAt=null;
+ $('game-primary').textContent='暫停';drawPage();updateGameHead();updatePrimary();
+}
+function currentPage(){return state.pages[state.page]}
+function isTarget(page,row,col){const val=page.right[row][col];return page.cross[row].some(i=>page.left[row][i]===val)}
+function toggleMark(r,c){if(!state.started||state.ended||state.paused||state.timedOut)return;
+ const p=currentPage();const id=r+'-'+c;let index=p.marked.indexOf(id);if(index===-1)p.marked.push(id);else p.marked.splice(index,1);
+ state.cursor={row:r,col:c,shown:true};drawPage();}
+function navCursor(dr,dc){if(!state.started||state.ended||state.paused||state.timedOut)return;state.cursor.row=(state.cursor.row+dr+10)%10;state.cursor.col=(state.cursor.col+dc+5)%5;state.cursor.shown=true;drawPage()}
+function nextPage(){if(!state.started||state.ended)return;if(state.paused&&!state.timedOut)return;
+ if(state.timedOut){state.timedOut=false;state.paused=false;state.page=3;state.lastTick=performance.now();drawPage();updateGameHead();updatePrimary();return;}
+ currentPage().done=true;
+ if(state.page===5){endSession();return}
+ state.page++;state.cursor={row:0,col:0,shown:false};state.lastTick=performance.now();drawPage();updateGameHead();updatePrimary();
+}
+function pauseResume(){if(!state.started){startNew();return}if(state.ended)return;if(state.timedOut){nextPage();return}state.paused=!state.paused;state.lastTick=performance.now();updateGameHead();updatePrimary()}
+function updatePrimary(){
+ $('game-primary').textContent= !state.started?'開始測驗':state.ended?'已完成':state.timedOut?'開始第 4 頁':state.paused?'繼續測驗':'暫停';
+ $('game-next').textContent=state.timedOut?'前往第 4 頁 →':state.page===5?'完成六頁':'下一頁 →';
+ $('game-primary').disabled=state.ended;
+ $('game-next').disabled=!state.started||state.ended||(state.paused&&!state.timedOut);
+}
+function updateGameHead(){
+ const dots=$('page-dots');dots.replaceChildren();for(let i=0;i<6;i++){const sp=document.createElement('span');sp.className='page-dot'+(i===state.page?' current':'')+(i<state.page?' done':'');sp.textContent=String(i+1).padStart(2,'0');dots.append(sp)}
+ $('game-phase').innerHTML=!state.started?'尚未開始':state.ended?'<strong>六頁完成</strong>':state.timedOut?'<strong>前三頁限時結束</strong> · 進入後半段':state.page<=2?'<strong>前三頁共 3 分鐘</strong> · 第 '+(state.page+1)+' 頁'+(state.paused?' · 已暫停':''):'<strong>第 '+(state.page+1)+'／6 頁</strong> · 後三頁暫不限時'+(state.paused?' · 已暫停':'');
+ const count=state.started&&!state.ended?currentPage().marked.length:0;
+ $('game-stats').innerHTML='本頁已選 <strong>'+count+'</strong> 個';
+ updatePrimary();updateTimerLabel();
+}
+function updateTimerLabel(){
+ let n=state.page<=2?Math.ceil(state.remaining/1000):Math.floor(state.elapsed[state.page]/1000);n=Math.max(0,n);
+ $('svg-time').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+}
+function svgEl(tag,attrs,parent,text){const e=document.createElementNS(SVG_NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;parent.append(e);return e}
+const xLeft=[78,140,202,264,326],xRight=[419,481,543,605,667],blue='#25246d';
+function drawPage(){
+ const leftGroup=$('left-numbers'),rightGroup=$('right-numbers');leftGroup.replaceChildren();rightGroup.replaceChildren();
+ if(!state.started){$('svg-time').textContent='03:00';return}
+ const p=currentPage();
+ for(let r=0;r<10;r++)for(let c=0;c<5;c++){
+  const yl=67+r*37,xl=xLeft[c],xr=xRight[c];
+  svgEl('text',{x:xl,y:yl,'font-family':'Arial,Helvetica,sans-serif','font-size':18,'font-weight':600,fill:blue},leftGroup,p.left[r][c]);
+  if(p.cross[r].includes(c))svgEl('line',{x1:xl+31,y1:yl-24,x2:xl+15,y2:yl+10,stroke:'#888','stroke-width':2.4,'stroke-linecap':'round'},leftGroup);
+  const g=svgEl('g',{class:'number-cell',role:'button','aria-label':`第${r+1}行第${c+1}個數字${p.right[r][c]}`},rightGroup);
+  if(state.cursor.shown&&r===state.cursor.row&&c===state.cursor.col)svgEl('rect',{x:xr-7,y:yl-25,width:58,height:36,rx:3,fill:'#eef6ff',stroke:'#77aadf','stroke-width':2},g);
+  else svgEl('rect',{x:xr-7,y:yl-25,width:58,height:36,fill:'transparent'},g);
+  svgEl('text',{x:xr,y:yl,'font-family':'Arial,Helvetica,sans-serif','font-size':18,'font-weight':600,fill:blue},g,p.right[r][c]);
+  if(p.marked.includes(r+'-'+c))svgEl('line',{x1:xr+31,y1:yl-24,x2:xr+15,y2:yl+10,stroke:'#888','stroke-width':2.4,'stroke-linecap':'round'},g);
+  g.addEventListener('click',()=>toggleMark(r,c));
+ }
+ updateGameHead();
+}
+function endSession(){state.ended=true;state.paused=true;state.finishedAt=new Date();currentPage().done=true;recordResult();updateGameHead();switchView('results')}
+function computeResult(){
+ let matched=0,missed=0,wrong=0,totalTarget=0,marked=0;
+ const pageStats=[];
+ state.pages.forEach((p,index)=>{
+  let yes=0,miss=0,no=0,targets=0;
+  for(let r=0;r<10;r++)for(let c=0;c<5;c++){
+   const chosen=p.marked.includes(r+'-'+c),target=isTarget(p,r,c);
+   if(target)targets++;
+   if(target&&chosen)yes++;
+   if(target&&!chosen)miss++;
+   if(!target&&chosen)no++;
+  }
+  matched+=yes;missed+=miss;wrong+=no;totalTarget+=targets;marked+=p.marked.length;
+  pageStats.push({page:index+1,matched:yes,missed:miss,wrong:no,targets,completed:p.done});
+ });
+ return {matched,missed,wrong,totalTarget,marked,pages:pageStats,accuracy:totalTarget?Math.round(matched/totalTarget*100):0,timedOut:state.timedOut,elapsed:state.elapsed.map(n=>Math.round(n/1000))};
+}
+function loadHistory(){try{const h=JSON.parse(localStorage.getItem(LS_HISTORY)||'[]');return Array.isArray(h)?h:[]}catch{return []}}
+function recordResult(){const record=computeResult();record.when=new Date().toLocaleString('zh-TW');record.seconds=Math.round(state.elapsed.reduce((a,b)=>a+b,0)/1000);try{localStorage.setItem(LS_HISTORY,JSON.stringify([record,...loadHistory()].slice(0,20)))}catch{}}
+function renderResults(){const host=$('results-content');host.replaceChildren();
+ if(state.ended){const r=computeResult();
+  const section=document.createElement('div');section.className='panel';
+  section.innerHTML='<h2>本次六頁練習結果</h2><p>這是本模擬器內的練習統計，不是正版維也納測驗計分。</p><div class="result-grid">'+[
+   ['正確劃除',r.matched],['漏劃',r.missed],['誤劃',r.wrong],['目標找到比例',r.accuracy+'%']
+  ].map(([l,v])=>'<div><span>'+l+'</span><strong>'+v+'</strong></div>').join('')+'</div><h3>各頁表現</h3><table><thead><tr><th>頁次</th><th>正確劃除</th><th>漏劃</th><th>誤劃</th><th>狀態</th></tr></thead><tbody>'+r.pages.map(x=>'<tr><td>'+x.page+'</td><td>'+x.matched+'</td><td>'+x.missed+'</td><td>'+x.wrong+'</td><td>'+(x.completed?'完成':'未完成')+'</td></tr>').join('')+'</tbody></table>';
+  const actions=document.createElement('div');actions.className='hero-actions';const again=document.createElement('button');again.className='primary';again.textContent='再練一次';again.addEventListener('click',()=>{startNew();switchView('game')});actions.append(again);section.append(actions);host.append(section);
+ }
+ const history=loadHistory();const wrap=document.createElement('div');wrap.className='panel';wrap.style.marginTop='15px';
+ wrap.innerHTML='<h2>最近練習歷史</h2>'+(history.length?'<table><thead><tr><th>完成時間</th><th>正確</th><th>漏劃</th><th>誤劃</th><th>找到比例</th></tr></thead><tbody>'+history.map(h=>'<tr><td>'+escapeHTML(h.when||'')+'</td><td>'+h.matched+'</td><td>'+h.missed+'</td><td>'+h.wrong+'</td><td>'+h.accuracy+'%</td></tr>').join('')+'</tbody></table>':'<div class="empty-note">還沒有完成紀錄。可以先進入刪數字訓練。</div>');host.append(wrap);
+}
+$('game-primary').addEventListener('click',pauseResume);$('game-next').addEventListener('click',nextPage);
+$('svg-next-btn').addEventListener('click',nextPage);$('svg-next-btn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nextPage()}});
+$('game-restart').addEventListener('click',()=>{if(state.started&&!state.ended&&!confirm('重新開始會丟棄目前尚未完成的六頁作答，確定嗎？'))return;startNew();switchView('game')});
+function dispatchAction(action){if(view!=='game')return;
+ if(action==='crossUp')navCursor(-1,0);else if(action==='crossDown')navCursor(1,0);else if(action==='crossLeft')navCursor(0,-1);else if(action==='crossRight')navCursor(0,1);
+ else if(action==='crossMark')toggleMark(state.cursor.row,state.cursor.col);
+ else if(action==='crossNext')nextPage();
+ else if(action==='crossPause')pauseResume();
+ else if(action==='crossStart'){
+   if(!state.started||state.ended)startNew();
+ }
+}
+window.addEventListener('keydown',e=>{
+ if(capture){e.preventDefault();e.stopPropagation();if(e.code==='Escape'){stopCapture();return}if(capture.kind==='key'&&!['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight'].includes(e.code)){prefs.buttons[capture.action].key=e.code;savePrefs();stopCapture();renderSettings()}return;}
+ if(view!=='game'||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ for(const action of GROUPS[0].actions.map(x=>x[0]))if(prefs.buttons[action].key===e.code){e.preventDefault();dispatchAction(action);break}
+});
+function handlePadButton(index){
+ if(capture&&capture.kind==='pad'){prefs.buttons[capture.action].pad=index;savePrefs();stopCapture();renderSettings();return}
+ if(view!=='game'||capture)return;
+ for(const action of GROUPS[0].actions.map(x=>x[0]))if(prefs.buttons[action].pad===index){dispatchAction(action);break}
+}
+function padLoop(now){
+ const g=(navigator.getGamepads?Array.from(navigator.getGamepads()||[]).find(x=>x&&x.connected):null);
+ const pressed=g?g.buttons.map(x=>x.pressed||x.value>.65):[];
+ if(g){for(let i=0;i<pressed.length;i++)if(pressed[i]&&!previousPadButtons[i])handlePadButton(i)}
+ previousPadButtons=pressed;
+ if(now-padStatusTime>700){padStatusTime=now;if(view==='settings'){
+  updateDevice();const live=$('live-axes');if(live&&g){live.textContent='即時類比軸：'+g.axes.map((x,i)=>'軸'+i+' '+x.toFixed(2)).join('　')}else if(live)live.textContent='即時類比軸：請連接搖桿';
+ }}
+ if(state.started&&!state.paused&&!state.ended&&!state.timedOut){const dt=Math.max(0,now-state.lastTick);state.elapsed[state.page]+=dt;if(state.page<=2){state.remaining=Math.max(0,state.remaining-dt);if(state.remaining<=0){for(let i=0;i<3;i++)state.pages[i].done=true;state.timedOut=true;state.paused=true;updateGameHead();$('game-phase').innerHTML='<strong>前三頁 3 分鐘已結束</strong> · 按「開始第 4 頁」繼續';}}updateTimerLabel()}
+ state.lastTick=now;
+ requestAnimationFrame(padLoop);
+}
+window.addEventListener('gamepadconnected',updateDevice);window.addEventListener('gamepaddisconnected',updateDevice);
+window.addEventListener('blur',()=>{if(state.started&&!state.paused&&!state.ended){state.paused=true;updateGameHead()}});
+window.addEventListener('visibilitychange',()=>{if(document.hidden&&state.started&&!state.paused&&!state.ended){state.paused=true;updateGameHead()}});
+requestAnimationFrame(padLoop);
+renderResults();drawPage();updatePrimary();
+})();
+</script>
+</body>
+</html>

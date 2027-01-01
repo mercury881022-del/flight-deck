@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DT Determination Test | 參考畫面還原 V2</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#111;color:#e8e8e8;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
+main{max-width:610px;margin:0 auto;padding:24px 14px 38px}
+.title{font-size:12px;font-weight:700;letter-spacing:.13em;color:#acb0b8;margin-bottom:12px}
+.screen{width:100%;max-width:480px;margin:0 auto;aspect-ratio:4/3;background:#000;overflow:hidden}
+.screen svg{width:100%;height:100%;display:block}
+.controls{max-width:480px;margin:17px auto 0;display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+button,select{font:inherit;font-size:13px;min-height:38px;padding:7px 13px;border-radius:8px;border:1px solid #414141;background:#252525;color:#f5f5f5;cursor:pointer}
+button.primary{background:#ececec;color:#111;border-color:#ececec;font-weight:700}
+button:hover,select:hover{border-color:#aaa}
+.metrics{max-width:480px;margin:10px auto 0;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#959595}
+.note{max-width:480px;margin:14px auto 0;color:#929292;font-size:12px;line-height:1.6}
+@media(max-width:450px){main{padding:15px 8px 28px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="title">DT DETERMINATION TEST · 畫面還原預覽</div>
+ <div class="screen" aria-label="DT 打地鼠測驗畫面，深灰背景，兩排各五個灰色圓燈，底部左右各一個灰色踏板">
+  <svg id="dtScene" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+   <rect width="480" height="360" fill="#000"/>
+   <rect x="0" y="45" width="480" height="270" fill="#282828"/>
+   <g id="lamps">
+    <circle data-circle="0" cx="86.5" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="1" cx="164" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="2" cx="241.5" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="3" cx="319" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="4" cx="396.5" cy="106.5" r="34" fill="#808080"/>
+    <circle data-circle="5" cx="86.5" cy="189.5" r="34" fill="#808080"/>
+    <circle data-circle="6" cx="164" cy="189.5" r="34" fill="#808080"/>
+    <circle data-circle="7" cx="241.5" cy="189.5" r="34" fill="#ff0800"/>
+    <circle data-circle="8" cx="319" cy="189.5" r="34" fill="#808080"/>
+    <circle data-circle="9" cx="396.5" cy="189.5" r="34" fill="#808080"/>
+   </g>
+   <rect id="pedal-left" x="14.5" y="250.5" width="38" height="55" rx="6" fill="#808080"/>
+   <rect id="pedal-right" x="430" y="250.5" width="39" height="55" rx="6" fill="#808080"/>
+  </svg>
+ </div>
+ <div class="controls">
+  <button id="toggle" class="primary" type="button">開始動態預覽</button>
+  <button id="next" type="button">下一個燈號</button>
+  <button id="reset" type="button">重設</button>
+  <select id="speed" aria-label="預覽速度">
+   <option value="ramp">逐漸加速</option>
+   <option value="slow">慢速</option>
+   <option value="normal">正常</option>
+   <option value="fast">快速</option>
+  </select>
+ </div>
+ <div class="metrics"><span id="detail">紅燈 · 下排中央</span><span id="stats">0 次切換</span></div>
+ <div class="note">視覺外觀依使用者提供的 480 × 360 參考畫面重建；正式測驗的按鍵對應、高低音與調速規則尚未實作。此版每次只亮一個燈或踏板，未亮者維持灰色。</div>
+</main>
+<script>
+(()=>{
+ const root=document.querySelector('#dtScene');
+ const lamps=[...root.querySelectorAll('[data-circle]')];
+ const pedals=[root.querySelector('#pedal-left'),root.querySelector('#pedal-right')];
+ const toggle=document.querySelector('#toggle');
+ const speed=document.querySelector('#speed');
+ const detail=document.querySelector('#detail');
+ const stats=document.querySelector('#stats');
+ const palette=[['紅','#ff0800'],['藍','#1267ff'],['白','#fff'],['黃','#ffe600'],['綠','#0fd338']];
+ let running=false,clock=null,count=0,last=7;
+ const delay=()=>speed.value==='slow'?1400:speed.value==='normal'?850:speed.value==='fast'?480:Math.max(380,1500-count*20);
+ const clear=()=>{lamps.forEach(el=>el.setAttribute('fill','#808080'));pedals.forEach(el=>el.setAttribute('fill','#808080'));};
+ const show=(id,color)=>{
+   clear();
+   if(id<10){lamps[id].setAttribute('fill',color[1]);detail.textContent=color[0]+'燈 · '+(id<5?'上排':'下排')+'第'+(id%5+1)+'顆';}
+   else{pedals[id-10].setAttribute('fill','#fff');detail.textContent=(id===10?'左':'右')+'踏板 · 白色';}
+ };
+ const next=()=>{
+   let id;do{id=Math.floor(Math.random()*12)}while(id===last);last=id;
+   const color=id>=10?null:palette[Math.floor(Math.random()*palette.length)];
+   show(id,color);
+   stats.textContent=(++count)+' 次切換';
+ };
+ const stop=()=>{running=false;clearTimeout(clock);clock=null;toggle.textContent='開始動態預覽';};
+ const cycle=()=>{if(!running)return;next();clock=setTimeout(cycle,delay());};
+ toggle.addEventListener('click',()=>{if(running){stop();return;}running=true;toggle.textContent='暫停預覽';cycle();});
+ document.querySelector('#next').addEventListener('click',()=>{if(running)stop();next();});
+ document.querySelector('#reset').addEventListener('click',()=>{stop();count=0;last=7;show(7,palette[0]);stats.textContent='0 次切換';});
+ speed.addEventListener('change',()=>{if(running){clearTimeout(clock);clock=setTimeout(cycle,delay());}});
+ window.addEventListener('pagehide',stop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FLIGHT DECK V5｜原版實體控制盤 × PS4／鍵盤</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--paper:#131d32;--surface:#18243c;--border:#2d3d5b;--text:#f0f5ff;--muted:#a8b8d1;--cyan:#70d2ed;--gold:#f8ce73;--ok:#6ddcaf;--err:#f79e9b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+body{background-image:radial-gradient(circle at 8% -12%,#273e67 0,transparent 32%),radial-gradient(circle at 100% 0%,#17294c 0,transparent 35%)}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7dd9ff;outline-offset:2px}
+.hidden{display:none!important}
+.wrap{width:min(1160px,calc(100% - 30px));margin:0 auto}
+header{display:flex;gap:18px;justify-content:space-between;align-items:center;border-bottom:1px solid #2d3d5b;padding:17px 0;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.brand-logo{border:1px solid #7db0e0;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;font-size:21px;color:#8dc8fb}
+.brand b{letter-spacing:.18em;font-size:15px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;margin-top:3px}
+nav{display:flex;gap:7px;align-items:center;flex-wrap:wrap}nav button{border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 13px;border-radius:9px;font-weight:650;font-size:13px}nav button[aria-current="page"]{background:#223754;color:#fff;border-color:#426184}
+main{padding:29px 0 55px}
+h1{font-size:clamp(24px,4vw,37px);letter-spacing:.01em;line-height:1.25;margin:0 0 12px}h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0}
+p{color:var(--muted);line-height:1.75;margin:9px 0}.eyebrow{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.16em;color:var(--cyan);margin-bottom:11px}
+button.primary{border:1px solid #efce7c;background:#f1c971;color:#1d2534;font-weight:750;border-radius:10px;padding:12px 19px}
+button.secondary{border:1px solid #435b7f;background:#233756;color:#ebf4ff;border-radius:10px;padding:11px 16px;font-weight:650}
+button.outline{border:1px solid #486181;background:#131e33;color:#d7e7fa;border-radius:9px;padding:9px 12px;font-size:13px}
+button.ghost{border:1px solid #334962;background:#182940;color:#f0f5ff;border-radius:8px;padding:7px 10px;font-size:12px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:20px;align-items:stretch;margin-bottom:25px}
+.panel{background:rgba(18,28,48,.86);border:1px solid var(--border);border-radius:17px;padding:22px}
+.info-card{display:flex;flex-direction:column;justify-content:center;gap:13px}.info-stat{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2d405a;padding-bottom:10px;color:#d4e0f0;font-size:14px}.info-stat strong{font-size:19px;color:#fff}
+.hint{border-left:3px solid #87bed9;padding:8px 14px;background:#192942;border-radius:0 7px 7px 0;color:#bfccda;font-size:13px;line-height:1.8}
+.hint strong{color:#eef5ff}.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 0}
+.game-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.page-dots{display:flex;gap:7px}.page-dot{height:29px;min-width:32px;display:grid;place-items:center;border-radius:8px;background:#1a2940;color:#b4c5df;border:1px solid #344562;font-size:12px;font-weight:700}
+.page-dot.current{border-color:#e1c27f;background:#3b3440;color:#ffe7ad}.page-dot.done{background:#153d35;border-color:#2e8d6d;color:#9ae4c1}
+.status-line{font-size:13px;color:#bbcbe0}.status-line strong{color:#f3f8ff}
+.screen-shell{background:#202c42;border-radius:13px;border:1px solid #405773;padding:10px;box-shadow:0 18px 35px #0004}
+#game-svg{display:block;width:100%;aspect-ratio:960/540;background:#fff;border-radius:3px;user-select:none;touch-action:manipulation}
+#game-svg .number-cell{cursor:pointer}
+#game-svg .number-cell:focus-visible rect{stroke:#2674c5;stroke-width:3}
+#game-svg .number-cell:hover rect{fill:#e9f5ff}
+#game-svg .svg-next{cursor:pointer}
+#game-svg .svg-next:hover rect{fill:#b9bdc7}
+#game-svg .svg-disabled{opacity:.7}
+.tool-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tool-row .tool-hint{font-size:13px;color:#aabdd3;flex:1;min-width:220px}
+.mini-stat{font-size:13px;color:#d9e7f4;background:#192942;border:1px solid #304762;border-radius:10px;padding:10px 13px}
+.mini-stat strong{color:var(--gold)}
+.key-help{font-size:12px;color:#9cadc4;line-height:1.8;margin-top:10px}
+.footer-note{margin:20px 0 0;font-size:12px;color:#90a4bc;line-height:1.8}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.result-grid>div{background:#192a44;border:1px solid #34516b;border-radius:12px;padding:14px}.result-grid strong{display:block;font-size:27px;margin-top:8px}.result-grid span{font-size:12px;color:#b4c8df}
+.bar-track{height:9px;background:#2a3d58;border-radius:20px;overflow:hidden}.bar-fill{background:#f2c86f;height:100%;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #32445d;text-align:left;padding:10px 8px}th{font-size:12px;color:#afc3d6}td{color:#dfebfb}
+.settings-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-bottom:18px}.setting-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 18px}
+.setting-tab{border:1px solid #344963;background:#152440;color:#b6cae1;border-radius:8px;padding:9px 13px;font-size:13px}.setting-tab.active{background:#315474;color:#fff;border-color:#6592ad}
+.config-panel{background:#121e32;border:1px solid #334c69;border-radius:14px;margin-bottom:15px;overflow:hidden}
+.config-head{padding:14px 17px;background:#1b2d46;border-bottom:1px solid #364a62}.config-head p{font-size:12px;margin:5px 0 0}
+.config-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(140px,1fr) minmax(140px,1fr);gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #293b54}
+.config-row:last-child{border-bottom:0}.config-label strong{display:block;font-size:13px}.config-label small{display:block;color:#9eb3cc;font-size:11px;margin-top:4px;line-height:1.5}
+.bindings{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap}
+.bindings button.bind-btn{background:#22334e;border:1px solid #526680;color:#f4f9ff;padding:9px 10px;border-radius:8px;min-width:118px;text-align:left;font-size:12px}
+.bindings button.clear-btn{background:transparent;border:0;color:#8fa4b9;font-size:16px;padding:3px 5px}
+.binding-heading{display:grid;grid-template-columns:minmax(160px,1fr) minmax(140px,1fr) minmax(140px,1fr);gap:12px;padding:9px 16px;background:#142238;color:#a7bfd4;font-size:12px}
+.controller-strip{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;align-items:center;background:#16263e;border:1px solid #34516d;padding:15px;border-radius:11px;margin-bottom:18px}
+.controller-strip b{font-size:13px}.controller-strip small{font-size:12px;color:#9dabc0;display:block;margin-top:4px}
+.status-bulb{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#a6a6a6}.status-bulb.online{background:#5bd5a3;box-shadow:0 0 10px #5bd5a355}
+.capture-box{background:#354567;border:1px solid #8bc6fa;color:#fff;padding:14px 16px;border-radius:11px;margin-bottom:18px;display:flex;gap:16px;justify-content:space-between;align-items:center}
+.device-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.device-setting{display:flex;flex-direction:column;gap:6px;color:#c5d5e8;font-size:12px;background:#172842;border:1px solid #334b68;border-radius:10px;padding:13px}.device-setting input,.device-setting select{accent-color:#e6bf65;background:#273953;color:#f3f7ff;border:1px solid #49617e;border-radius:6px;padding:7px}
+.axis-row{font-size:12px;color:#bdd0e8;display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+.warning{color:#ffdc9e;font-size:12px;margin-top:8px}.empty-note{padding:22px;text-align:center;color:#b8c9db;font-size:13px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.config-row{grid-template-columns:1fr;gap:7px}.binding-heading{grid-template-columns:1fr 1fr}.binding-heading span:first-child{display:none}.device-settings{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,1fr)}.config-row .bindings{padding-bottom:5px}.panel{padding:17px}.wrap{width:min(100% - 18px,1160px)}}
+@media(max-width:450px){.result-grid{grid-template-columns:1fr 1fr}.info-stat strong{font-size:16px}nav button{padding:8px 9px}.screen-shell{padding:4px}.page-dots{gap:3px}.page-dot{min-width:24px;height:25px}}
+
+.physical-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:15px}
+.photo-panel{min-width:0}.controller-photo{position:relative;width:100%;max-width:660px;margin:auto;aspect-ratio:540/281;background:#f4f4f4;border-radius:12px;overflow:hidden;border:1px solid #718094}
+.controller-photo img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.control-hotspot{position:absolute;transform:translate(-50%,-50%);border:2px solid transparent;border-radius:50%;width:5.2%;aspect-ratio:1;background:transparent;cursor:pointer;min-width:19px;min-height:19px;padding:0}
+.control-hotspot.wide{border-radius:10px;width:13%;height:4%;aspect-ratio:auto;min-height:15px}
+.control-hotspot.stick{width:17%;height:24%;aspect-ratio:auto;border-radius:22px}
+.control-hotspot:hover,.control-hotspot.selected,.control-hotspot.active{border-color:#00a5f7;background:#18a9ed22;box-shadow:0 0 0 3px #16a5f727}
+.control-hotspot.selected{border-color:#ffbf55;box-shadow:0 0 0 3px #ffbf5555}
+.pedal-group{display:flex;justify-content:space-between;gap:12px;margin:12px 0 0}
+.pedal-button{background:#303743;border:1px solid #71849c;border-radius:13px;color:#f7f9ff;padding:14px 22px;flex:1;font-weight:700}
+.pedal-button.selected{outline:3px solid #ffbf55}.pedal-button.active{background:#425e72}
+#selected-control-details{min-height:150px}.controller-test{margin-top:18px;padding:12px;border-radius:10px;background:#1e344a;color:#bccee5;font-size:12px}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px}
+.map-tile{border:1px solid #3c526e;background:#182940;border-radius:9px;padding:9px 11px;text-align:left;color:#e6f0fc;font-size:12px;cursor:pointer}
+.map-tile.selected{border-color:#ffce7b}.map-tile small{display:block;color:#b2c7df;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bind-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:12px}
+.bind-card>div{border:1px solid #3c526e;background:#1b2b43;padding:12px;border-radius:9px;min-width:0}
+.bind-card b{font-size:12px;color:#b2c9e2;display:block;margin-bottom:8px}
+.bind-card button{min-width:0;width:100%;padding:8px 6px;font-size:12px;border:1px solid #57708d;background:#284361;color:#fff;border-radius:7px;overflow-wrap:anywhere}
+.axis-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.axis-settings label{display:block;color:#c7d9ef;font-size:12px}.axis-settings select{width:100%;margin-top:6px;padding:8px;border:1px solid #55708e;background:#263952;color:#fff;border-radius:8px}
+@media(max-width:850px){.physical-layout{grid-template-columns:1fr}.controller-photo{max-width:590px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="brand-logo">✈</div><div><b>FLIGHT DECK</b><small>VIENNA PRACTICE · V5</small></div></div>
+  <nav aria-label="功能選單">
+    <button id="nav-home" data-view="home" aria-current="page">首頁</button>
+    <button id="nav-game" data-view="game">刪數字訓練</button>
+    <button id="nav-settings" data-view="settings">控制盤設定</button>
+    <button id="nav-results" data-view="results">練習紀錄</button>
+  </nav>
+</header>
+<main>
+<section id="view-home">
+ <div class="hero">
+  <div class="panel">
+   <div class="eyebrow">VISUAL SEARCH · DIVIDED ATTENTION</div>
+   <h1>六頁刪數字測驗</h1>
+   <p>以你提供的正版體驗為依據：每頁左右兩欄各 10 行 × 5 個四位數，依左側預先劃掉的數字，刪掉右側所有相同數字。</p>
+   <div class="hint"><strong>本版先專注刪數字。</strong> 英文背景題暫不加入，因為目前沒有完整題庫。前三頁預設<strong>合計 3 分鐘</strong>；第 4–6 頁尚無確定限時規則，先以不限時練習。</div>
+   <div class="hero-actions"><button class="primary" id="home-start">開始六頁訓練</button><button class="secondary" id="home-settings">設定實體控制盤</button></div>
+  </div>
+  <div class="panel info-card">
+    <div class="info-stat"><span>練習頁數</span><strong>06</strong></div>
+    <div class="info-stat"><span>每頁數字</span><strong>10 × 5 × 2</strong></div>
+    <div class="info-stat"><span>前半段</span><strong>03:00</strong></div>
+    <div class="info-stat"><span>輸入方式</span><strong>PS4 / 鍵盤 / 滑鼠</strong></div>
+    <p style="font-size:12px">控制盤只設定一次，不再按遊戲分別指定鍵位。</p>
+  </div>
+ </div>
+ <div class="panel"><h2>這次修正的規則</h2><p>同一行的千位與百位一致，實際主要比較十位與個位。<strong>左側每行至少有一個預先劃掉的數字</strong>；左側有但沒有劃掉的數字不能選。右側若出現兩個一樣的目標，兩個都要劃掉；右側也可能整行沒有需要劃除的數字。每頁資料固定直到重新開始，不會因為按 Next 而任意重抽已做過的頁面。</p></div>
+</section>
+<section id="view-game" class="hidden">
+ <div class="eyebrow">NUMBER CROSS-OUT · TRAINING SESSION</div>
+ <div class="game-status"><div class="page-dots" id="page-dots"></div><div class="status-line" id="game-phase">尚未開始</div></div>
+ <div class="screen-shell">
+  <svg id="game-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="刪數字測驗介面。左側是參考數字，右側是要劃除的數字，旁邊有計時器和 Next 按鈕。">
+  <rect width="960" height="540" fill="#fdfdfd"/>
+  <rect x="52" y="28" width="696" height="391" fill="#aaa" stroke="#777" stroke-width="2"/>
+  <rect x="70" y="36" width="316" height="374" fill="#fff" stroke="#ccc" stroke-width="2"/>
+  <rect x="409" y="36" width="319" height="374" fill="#fff" stroke="#ccc" stroke-width="2"/>
+  <g id="left-numbers"></g><g id="right-numbers"></g>
+  <rect x="776" y="27" width="152" height="57" fill="#aaa" stroke="#555" stroke-width="2"/>
+  <rect x="782" y="32" width="140" height="46" fill="#050505" stroke="#555" stroke-width="2"/>
+  <text id="svg-time" x="852" y="65" fill="#00a930" font-family="'Courier New',monospace" font-size="34" font-weight="bold" text-anchor="middle" letter-spacing="-2">03:00</text>
+  <g class="svg-disabled"><rect x="776" y="135" width="152" height="65" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 139H924" stroke="#eee" stroke-width="2"/><text x="852" y="174" text-anchor="middle" fill="#393939" font-size="21">Calendar</text></g>
+  <g class="svg-disabled"><rect x="776" y="226" width="152" height="65" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 230H924" stroke="#eee" stroke-width="2"/><text x="852" y="264" text-anchor="middle" fill="#393939" font-size="20">Teleph. book</text></g>
+  <g id="svg-next-btn" class="svg-next" role="button" tabindex="0" aria-label="下一頁"><rect x="776" y="351" width="152" height="68" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 355H924" stroke="#eee" stroke-width="2"/><text x="852" y="391" text-anchor="middle" fill="#393939" font-size="22">Next</text></g>
+  <rect x="52" y="427" width="876" height="102" fill="#fffde0" stroke="#999" stroke-width="2"/>
+  <g id="bottom-placeholder"><text x="490" y="480" text-anchor="middle" font-size="19" fill="#b0ad92" font-family="Arial,sans-serif"> </text></g>
+  </svg>
+ </div>
+ <div class="tool-row">
+  <button class="primary" id="game-primary">開始測驗</button>
+  <button class="secondary" id="game-next">下一頁 →</button>
+  <button class="outline" id="game-restart">重新產生六頁</button>
+  <div class="mini-stat" id="game-stats">已選 <strong>0</strong> 個</div>
+ </div>
+ <div class="key-help" id="game-help">可用滑鼠點選數字；練習預設：左搖桿／方向鍵移格、紅色實體鍵劃除、中央下白鍵 Next。這是練習配置，非正式控制規則。</div>
+ <p class="footer-note" id="game-footnote">畫面保留原參考的 600:338 寬幅比例與灰白樣式。淡黃色英文題區暫時留白，不產生未提供的英文題。非官方個人練習，不代表正式計分。</p>
+</section>
+<section id="view-settings" class="hidden">
+ <div class="settings-top"><div><div class="eyebrow">ONE CONTROLLER · ALL GAMES</div><h1>正版控制盤 → PS4／鍵盤</h1><p>不再分成「DT 用哪些按鍵、SIGNAL 用哪些按鍵」逐一設定。先依照正版控制盤的外觀，替每一個實體位置指定 PS4 按鍵或鍵盤按鍵，所有遊戲共用這一組設定。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="export-config" class="outline">匯出設定</button><button id="import-config" class="outline">匯入設定</button><input id="config-file" type="file" accept="application/json,.json" class="hidden"/><button id="reset-config" class="outline">恢復預設</button></div></div>
+ <div class="controller-strip"><div><b><span id="device-bulb" class="status-bulb"></span><span id="device-title">偵測搖桿中…</span></b><small id="device-sub">連接 DualShock 4 後，按任一鍵讓瀏覽器識別。</small></div><button class="outline" id="device-check">重新偵測</button></div>
+ <div id="capture-bar" class="capture-box hidden"><div><strong id="capture-title">等待按鍵…</strong><div style="font-size:12px;margin-top:4px;color:#c9dcf4">按 Esc 取消；欲設定 PS4 按鍵，請按下搖桿上的對應鍵。</div></div><button class="ghost" id="capture-cancel">取消</button></div>
+ <div class="physical-layout">
+  <div class="panel photo-panel">
+   <h2>① 選取正版控制盤上的位置</h2>
+   <p style="font-size:12px">照片出自你提供的參考圖；亮框為設定熱區。中央長條與白色小鍵的用途尚未確認，暫以外觀位置命名。</p>
+   <div class="controller-photo" id="controller-photo"><img alt="白色雙搖桿控制盤，包含四色按鈕、中央長條鍵、十個黑色小鍵及白色小鍵" src="data:image/webp;base64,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"/>
+    <div id="controller-hotspots"></div>
+   </div>
+   <div class="pedal-group"><button id="pedal-left" class="pedal-button" data-control="pedalLeft">左腳踏板</button><button id="pedal-right" class="pedal-button" data-control="pedalRight">右腳踏板</button></div>
+   <div class="hint" style="margin-top:12px">照片中的配件名稱僅按外觀標記，<strong>不預設正式測驗的功能配對</strong>。 PS4 本身按鍵數可能少於原控制盤；暫時不常用的實體鍵可以留空或只設定鍵盤。</div>
+  </div>
+  <div class="panel" id="selected-control-panel">
+   <h2>② 對應 PS4 或鍵盤</h2>
+   <div id="selected-control-details"></div>
+   <div class="controller-test" id="controller-test">按一個已設定的鍵，這裡會顯示辨識結果。</div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:15px"><h2>③ 所有實體鍵位總覽</h2><div class="map-grid" id="all-control-map"></div></div>
+ <div class="panel" style="margin-top:15px"><h2>PS4 軸向／死區</h2><p>左右兩支搖桿會保留類比值，日後 SMK 可直接使用雙手連續控制。你可以在照片中點左、右搖桿修改軸向與對應鍵。以下是全域調整。</p><div class="device-settings"><label class="device-setting">共同死區<input id="global-deadzone" type="range" min="0" max="0.35" step="0.01"/><span id="deadzone-label"></span></label><label class="device-setting">左搖桿靈敏度<input id="left-sensitivity" type="range" min="0.5" max="4" step="0.05"/><span id="left-sens-label"></span></label><label class="device-setting">右搖桿靈敏度<input id="right-sensitivity" type="range" min="0.5" max="4" step="0.05"/><span id="right-sens-label"></span></label></div><div class="axis-row" id="live-axes">即時類比軸：請連接搖桿</div></div>
+ <div class="panel" style="margin-top:15px"><h2>目前整合範圍</h2><p>這份 V5 HTML 已在「六頁刪數字」實際使用全域控制盤對應：左搖桿移格、紅鍵選取、中央下白鍵換頁。其他四個獨立遊戲的舊 HTML 還需要接上同一份設定，並沒有因此自動支援 PS4。</p><p>本頁所有對應均儲存在此瀏覽器，也可匯出 JSON 到另一台電腦；不會替你決定正版控制盤的未知操作規則。</p></div>
+</section>
+<section id="view-results" class="hidden">
+ <div class="eyebrow">SESSION RESULTS</div><h1>六頁練習紀錄</h1>
+ <div id="results-content"></div>
+</section>
+</main>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const SVG_NS='http://www.w3.org/2000/svg';
+
+const LS_PREF='flightdeck_v5_physical_controls',LS_HISTORY='flightdeck_v4_number_history';
+const PHYSICAL=[
+ ['leftStick','左操作桿','stick',19,46],['rightStick','右操作桿','stick',83,43],
+ ['blue','藍色圓鍵','button',32.8,42.5],['red','紅色圓鍵','button',40.9,48.5],['yellow','黃色圓鍵','button',65.7,36.8],['green','綠色圓鍵','button',65.7,43.5],
+ ['whiteTop','中央上白鍵','button',49.2,38.8],['whiteBottom','中央下白鍵','button',57.5,52.8],
+ ['stripTop','中央上長條','wide',51.8,42.7],['stripBottom','中央下長條','wide',53.3,46.3],
+ ['num1','黑色數字鍵 1','button',40.5,55],['num2','黑色數字鍵 2','button',43.7,53.2],['num3','黑色數字鍵 3','button',46.8,51.2],['num4','黑色數字鍵 4','button',50.2,50],['num5','黑色數字鍵 5','button',53.5,48.9],
+ ['num6','黑色數字鍵 6','button',57.2,48],['num7','黑色數字鍵 7','button',60.8,47.8],['num8','黑色數字鍵 8','button',64.5,47.5],['num9','黑色數字鍵 9','button',68.3,47.7],['num10','黑色數字鍵 10','button',72,47.8],
+ ['pedalLeft','左腳踏板','button',null,null],['pedalRight','右腳踏板','button',null,null]
+];
+const BUTTON_META=Object.fromEntries(PHYSICAL.map(([id,label,type])=>[id,{label,type}]));
+const DEFAULT_BUTTONS={
+ blue:{key:'KeyB',pad:2},red:{key:'KeyR',pad:1},yellow:{key:'KeyY',pad:3},green:{key:'KeyG',pad:0},
+ whiteTop:{key:'KeyT',pad:8},whiteBottom:{key:'Space',pad:5},stripTop:{key:'KeyU',pad:4},stripBottom:{key:'KeyI',pad:9},
+ pedalLeft:{key:'KeyQ',pad:6},pedalRight:{key:'KeyE',pad:7},
+ ...Object.fromEntries(Array.from({length:10},(_,i)=>['num'+(i+1),{key:i===9?'Digit0':'Digit'+(i+1),pad:null}]))
+};
+const DEFAULT_STICKS={
+ leftStick:{x:0,y:1,left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',invertX:false,invertY:false},
+ rightStick:{x:2,y:3,left:'KeyJ',right:'KeyL',up:'KeyK',down:'KeyM',invertX:false,invertY:false}
+};
+const DEFAULT_SETTINGS={buttons:DEFAULT_BUTTONS,sticks:DEFAULT_STICKS,deadzone:.12,leftSensitivity:1.65,rightSensitivity:1};
+const copy=x=>JSON.parse(JSON.stringify(x));
+function loadPrefs(){let p=copy(DEFAULT_SETTINGS);try{const q=JSON.parse(localStorage.getItem(LS_PREF)||'null');if(!q||typeof q!=='object')return p;
+ for(const id of Object.keys(p.buttons))if(q.buttons&&q.buttons[id]){const c=q.buttons[id];if(c.key===null||(typeof c.key==='string'&&c.key.length<=32))p.buttons[id].key=c.key;if(c.pad===null||(Number.isInteger(c.pad)&&c.pad>=0&&c.pad<40))p.buttons[id].pad=c.pad}
+ for(const id of ['leftStick','rightStick'])if(q.sticks&&q.sticks[id]){for(const k of ['left','right','up','down'])if(q.sticks[id][k]===null||(typeof q.sticks[id][k]==='string'&&q.sticks[id][k].length<40))p.sticks[id][k]=q.sticks[id][k];for(const k of ['x','y'])if(Number.isInteger(q.sticks[id][k])&&q.sticks[id][k]>=0&&q.sticks[id][k]<=9)p.sticks[id][k]=q.sticks[id][k];for(const k of ['invertX','invertY'])if(typeof q.sticks[id][k]==='boolean')p.sticks[id][k]=q.sticks[id][k]}
+ for(const k of ['deadzone','leftSensitivity','rightSensitivity'])if(typeof q[k]==='number'&&Number.isFinite(q[k]))p[k]=Math.max(k==='deadzone'?0:.5,Math.min(k==='deadzone'?.35:4,q[k]));
+ }catch{}return p}
+let prefs=loadPrefs(),view='home',selected='red',capture=null,previousPadButtons=[],padStatusTime=0,axisNavStamp=0;
+const keyLabels={Space:'空白鍵',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'Esc'};
+const padNames={0:'╳ Cross',1:'◯ Circle',2:'□ Square',3:'△ Triangle',4:'L1',5:'R1',6:'L2',7:'R2',8:'Share',9:'Options',10:'L3',11:'R3',12:'方向 ↑',13:'方向 ↓',14:'方向 ←',15:'方向 →',16:'PS',17:'觸控板'};
+function readableKey(k){return k===null?'未設定':(keyLabels[k]||k.replace(/^Key/,'').replace(/^Digit/,'數字 ').replace(/^Numpad/,'數字區 '))}
+function readablePad(k){return k===null?'未設定':(padNames[k]||'搖桿按鍵 '+k)+'  #'+k}
+function savePrefs(){try{localStorage.setItem(LS_PREF,JSON.stringify(prefs))}catch{}}
+function switchView(target){
+ if(target==='settings'&&state.started&&!state.paused&&!state.ended){state.paused=true;updatePrimary()}
+ view=target;
+ ['home','game','settings','results'].forEach(k=>{$('view-'+k).classList.toggle('hidden',k!==target);$('nav-'+k).setAttribute('aria-current',k===target?'page':'false')});
+ if(target==='settings'){renderSettings();updateDevice()}if(target==='results')renderResults();if(target==='game'){updateGameHead();drawPage()}
+}
+for(const b of document.querySelectorAll('nav button[data-view]'))b.addEventListener('click',()=>switchView(b.dataset.view));
+$('home-start').addEventListener('click',()=>{startNew();switchView('game')});$('home-settings').addEventListener('click',()=>switchView('settings'));
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function updateDevice(){const g=(navigator.getGamepads?Array.from(navigator.getGamepads()||[]).find(x=>x&&x.connected):null);$('device-bulb').classList.toggle('online',!!g);$('device-title').textContent=g?'已連接：'+g.id:'未偵測到 PS4／USB 搖桿';$('device-sub').textContent=g?'按鈕 '+g.buttons.length+' 個 · 類比軸 '+g.axes.length+' 個 · 可直接按鍵綁定':'用 USB 或藍牙連接，按任一實體按鈕喚醒；可先用鍵盤設定。';return g}
+$('device-check').addEventListener('click',updateDevice);
+function initHotspots(){const host=$('controller-hotspots');for(const [id,label,type,x,y] of PHYSICAL){if(x===null)continue;const b=document.createElement('button');b.className='control-hotspot '+(type==='stick'?'stick':type==='wide'?'wide':'');b.dataset.control=id;b.style.left=x+'%';b.style.top=((y*5.4-123)/2.81)+'%';b.title=label;b.setAttribute('aria-label','設定'+label);b.addEventListener('click',()=>selectControl(id));host.append(b)}
+ for(const b of document.querySelectorAll('.pedal-button'))b.addEventListener('click',()=>selectControl(b.dataset.control));}
+function selectControl(id){selected=id;renderSettings()}
+function makeBinding(label,value,onClick,onClear){const div=document.createElement('div');const hdr=document.createElement('b');hdr.textContent=label;div.append(hdr);const b=document.createElement('button');b.textContent=value;b.addEventListener('click',onClick);div.append(b);
+ if(onClear){const x=document.createElement('button');x.textContent='清除';x.style.marginTop='6px';x.style.background='transparent';x.addEventListener('click',onClear);div.append(x)}return div}
+function renderSettings(){for(const b of document.querySelectorAll('[data-control]'))b.classList.toggle('selected',b.dataset.control===selected);
+ const host=$('selected-control-details');host.replaceChildren();const title=document.createElement('h3');title.textContent=BUTTON_META[selected].label;host.append(title);
+ const sub=document.createElement('p');sub.style.fontSize='12px';sub.textContent=BUTTON_META[selected].type==='stick'?'類比搖桿可以自訂水平與垂直軸，也可以用鍵盤四個方向模擬。':'此處僅決定實體位置對應到哪個 PS4／鍵盤按鍵，不按遊戲分別設。';host.append(sub);
+ if(BUTTON_META[selected].type==='stick')renderStick(host,selected);else{
+  const div=document.createElement('div');div.className='bind-card';const cur=prefs.buttons[selected];div.append(makeBinding('鍵盤',readableKey(cur.key),()=>startCapture(selected,'key'),()=>{cur.key=null;savePrefs();renderSettings()}));div.append(makeBinding('PS4 按鍵',readablePad(cur.pad),()=>startCapture(selected,'pad'),()=>{cur.pad=null;savePrefs();renderSettings()}));host.append(div)
+ }
+ const map=$('all-control-map');map.replaceChildren();for(const [id,label,type] of PHYSICAL){const b=document.createElement('button');b.className='map-tile'+(id===selected?' selected':'');b.innerHTML='<b>'+escapeHTML(label)+'</b><small>'+(type==='stick'?escapeHTML('X軸 '+prefs.sticks[id].x+' · Y軸 '+prefs.sticks[id].y):escapeHTML(readableKey(prefs.buttons[id].key)+' / '+readablePad(prefs.buttons[id].pad)))+'</small>';b.addEventListener('click',()=>selectControl(id));map.append(b)}
+ $('global-deadzone').value=prefs.deadzone;$('left-sensitivity').value=prefs.leftSensitivity;$('right-sensitivity').value=prefs.rightSensitivity;updateSliders();}
+function renderStick(host,id){const cur=prefs.sticks[id];const d=document.createElement('div');d.className='axis-settings';for(const [k,title] of [['x','PS4 水平 X 軸'],['y','PS4 垂直 Y 軸']]){const lab=document.createElement('label');lab.textContent=title;const sel=document.createElement('select');for(let i=0;i<10;i++){const opt=document.createElement('option');opt.value=i;opt.textContent='類比軸 '+i;sel.append(opt)}sel.value=cur[k];sel.addEventListener('change',()=>{cur[k]=Number(sel.value);savePrefs()});lab.append(sel);d.append(lab)}host.append(d);
+ const binds=document.createElement('div');binds.className='bind-card';for(const [dir,title] of [['left','鍵盤 ←'],['right','鍵盤 →'],['up','鍵盤 ↑'],['down','鍵盤 ↓']])binds.append(makeBinding(title,readableKey(cur[dir]),()=>startCapture(id,'stickKey',dir),()=>{cur[dir]=null;savePrefs();renderSettings()}));host.append(binds);
+ for(const [k,title] of [['invertX','反轉水平軸'],['invertY','反轉垂直軸']]){const lab=document.createElement('label');lab.style.cssText='display:inline-flex;gap:5px;align-items:center;font-size:12px;margin:13px 12px 0 0';const c=document.createElement('input');c.type='checkbox';c.checked=cur[k];c.addEventListener('change',()=>{cur[k]=c.checked;savePrefs()});lab.append(c,document.createTextNode(title));host.append(lab)}
+}
+function updateSliders(){$('deadzone-label').textContent=Number(prefs.deadzone).toFixed(2);$('left-sens-label').textContent=Number(prefs.leftSensitivity).toFixed(2)+' ×';$('right-sens-label').textContent=Number(prefs.rightSensitivity).toFixed(2)+' ×'}
+for(const [id,k] of [['global-deadzone','deadzone'],['left-sensitivity','leftSensitivity'],['right-sensitivity','rightSensitivity']])$(id).addEventListener('input',e=>{prefs[k]=Number(e.target.value);savePrefs();updateSliders()});
+function startCapture(id,kind,dir){capture={id,kind,dir};$('capture-bar').classList.remove('hidden');$('capture-title').textContent='為「'+BUTTON_META[id].label+'」設定 '+(kind==='pad'?'PS4 按鍵':'鍵盤按鍵')+'…';if(kind==='pad')updateDevice()}
+function stopCapture(){capture=null;$('capture-bar').classList.add('hidden')}
+$('capture-cancel').addEventListener('click',stopCapture);
+$('reset-config').addEventListener('click',()=>{if(!confirm('要重設整張控制盤的鍵位嗎？'))return;prefs=copy(DEFAULT_SETTINGS);savePrefs();stopCapture();renderSettings()});
+$('export-config').addEventListener('click',()=>{const data=JSON.stringify({format:'FLIGHT_DECK_PHYSICAL_CONTROLLER_V5',...prefs},null,2);const blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='flightdeck_physical_controls_v5.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$('import-config').addEventListener('click',()=>$('config-file').click());$('config-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(x.format!=='FLIGHT_DECK_PHYSICAL_CONTROLLER_V5')throw Error('檔案格式不相符');localStorage.setItem(LS_PREF,JSON.stringify(x));prefs=loadPrefs();renderSettings();alert('控制盤設定已匯入')}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}});
+initHotspots();
+// --------- 六頁遊戲資料 ---------
+const leftStart=[['1139','1136','1145','1126','1132'],['0913','0927','0922','0933','0923'],['2021','2016','2019','2013','2025'],['0015','0021','0014','0026','0029'],['1622','1614','1637','1653','1645'],['1012','1002','1008','1021','1018'],['1221','1224','1218','1219','1222'],['1455','1452','1447','1450','1449'],['1702','1709','1721','1749','1717'],['1338','1313','1317','1319','1333']];
+const rightStart=[['1146','1132','1139','1136','1126'],['0922','0933','0923','0913','0923'],['2016','2025','2013','2021','2021'],['0026','0014','0029','0014','0029'],['1653','1622','1637','1622','1614'],['1021','1018','1012','1008','1002'],['1218','1218','1219','1221','1218'],['1447','1449','1447','1449','1452'],['1702','1717','1749','1749','1709'],['1313','1319','1333','1317','1319']];
+const leftCrossStart=[[1,4],[2,4],[0,4],[2,4],[0,1,4],[1,3],[0,2],[2,4],[3],[3,4]];
+const state={started:false,paused:true,ended:false,timedOut:false,remaining:180000,page:0,pages:[],cursor:{row:0,col:0,shown:false},elapsed:[0,0,0,0,0,0],lastTick:performance.now(),finishedAt:null};
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=randomInt(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function makePage(first=false){
+ if(first)return {left:copy(leftStart),right:copy(rightStart),cross:copy(leftCrossStart),marked:[],done:false};
+ const left=[],right=[],cross=[];const seen=new Set();let duplicateGoal=false;
+ for(let r=0;r<10;r++){
+  let prefix;do{prefix=String(randomInt(0,99)).padStart(2,'0')}while(seen.has(prefix));seen.add(prefix);
+  const tails=shuffle(Array.from({length:100},(_,i)=>String(i).padStart(2,'0'))).slice(0,5);
+  const l=tails.map(t=>prefix+t);
+  // 每一行左側至少一個預先劃除的數字。
+  const rates=[1,1,1,2,2,2,3,3,4];const nc=rates[randomInt(0,rates.length-1)];
+  const crossed=shuffle([0,1,2,3,4]).slice(0,nc).sort((a,b)=>a-b);
+  const pool=shuffle([0,1,2,3,4]);const rr=[];
+  for(let k=0;k<5;k++){
+   const v=Math.random();if(v<.68)rr.push(l[pool[randomInt(0,4)]]);
+   else rr.push(prefix+String(randomInt(0,99)).padStart(2,'0'));
+  }
+  if(r===4&&crossed.length){rr[0]=l[crossed[0]];rr[1]=l[crossed[0]];duplicateGoal=true}
+  if(r===6){ // 保留「右側不需劃除」的一行，但左側仍必須有劃線。
+   const targets=new Set(crossed.map(i=>l[i]));
+   const safeLeft=l.filter(v=>!targets.has(v));
+   for(let k=0;k<rr.length;k++){
+    if(Math.random()<.65)rr[k]=safeLeft[randomInt(0,safeLeft.length-1)];
+    else{let value;do{value=prefix+String(randomInt(0,99)).padStart(2,'0')}while(targets.has(value));rr[k]=value;}
+   }
+  }
+  left.push(l);right.push(shuffle(rr));cross.push(crossed);
+ }
+ return {left,right,cross,marked:[],done:false};
+}
+function createPages(){return Array.from({length:6},(_,i)=>makePage(i===0))}
+function startNew(){
+ state.started=true;state.paused=false;state.ended=false;state.timedOut=false;state.remaining=180000;state.page=0;state.pages=createPages();state.cursor={row:0,col:0,shown:false};state.elapsed=[0,0,0,0,0,0];state.lastTick=performance.now();state.finishedAt=null;
+ $('game-primary').textContent='暫停';drawPage();updateGameHead();updatePrimary();
+}
+function currentPage(){return state.pages[state.page]}
+function isTarget(page,row,col){const val=page.right[row][col];return page.cross[row].some(i=>page.left[row][i]===val)}
+function toggleMark(r,c){if(!state.started||state.ended||state.paused||state.timedOut)return;
+ const p=currentPage();const id=r+'-'+c;let index=p.marked.indexOf(id);if(index===-1)p.marked.push(id);else p.marked.splice(index,1);
+ state.cursor={row:r,col:c,shown:true};drawPage();}
+function navCursor(dr,dc){if(!state.started||state.ended||state.paused||state.timedOut)return;state.cursor.row=(state.cursor.row+dr+10)%10;state.cursor.col=(state.cursor.col+dc+5)%5;state.cursor.shown=true;drawPage()}
+function nextPage(){if(!state.started||state.ended)return;if(state.paused&&!state.timedOut)return;
+ if(state.timedOut){state.timedOut=false;state.paused=false;state.page=3;state.lastTick=performance.now();drawPage();updateGameHead();updatePrimary();return;}
+ currentPage().done=true;
+ if(state.page===5){endSession();return}
+ state.page++;state.cursor={row:0,col:0,shown:false};state.lastTick=performance.now();drawPage();updateGameHead();updatePrimary();
+}
+function pauseResume(){if(!state.started){startNew();return}if(state.ended)return;if(state.timedOut){nextPage();return}state.paused=!state.paused;state.lastTick=performance.now();updateGameHead();updatePrimary()}
+function updatePrimary(){
+ $('game-primary').textContent= !state.started?'開始測驗':state.ended?'已完成':state.timedOut?'開始第 4 頁':state.paused?'繼續測驗':'暫停';
+ $('game-next').textContent=state.timedOut?'前往第 4 頁 →':state.page===5?'完成六頁':'下一頁 →';
+ $('game-primary').disabled=state.ended;
+ $('game-next').disabled=!state.started||state.ended||(state.paused&&!state.timedOut);
+}
+function updateGameHead(){
+ const dots=$('page-dots');dots.replaceChildren();for(let i=0;i<6;i++){const sp=document.createElement('span');sp.className='page-dot'+(i===state.page?' current':'')+(i<state.page?' done':'');sp.textContent=String(i+1).padStart(2,'0');dots.append(sp)}
+ $('game-phase').innerHTML=!state.started?'尚未開始':state.ended?'<strong>六頁完成</strong>':state.timedOut?'<strong>前三頁限時結束</strong> · 進入後半段':state.page<=2?'<strong>前三頁共 3 分鐘</strong> · 第 '+(state.page+1)+' 頁'+(state.paused?' · 已暫停':''):'<strong>第 '+(state.page+1)+'／6 頁</strong> · 後三頁暫不限時'+(state.paused?' · 已暫停':'');
+ const count=state.started&&!state.ended?currentPage().marked.length:0;
+ $('game-stats').innerHTML='本頁已選 <strong>'+count+'</strong> 個';
+ updatePrimary();updateTimerLabel();
+}
+function updateTimerLabel(){
+ let n=state.page<=2?Math.ceil(state.remaining/1000):Math.floor(state.elapsed[state.page]/1000);n=Math.max(0,n);
+ $('svg-time').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+}
+function svgEl(tag,attrs,parent,text){const e=document.createElementNS(SVG_NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;parent.append(e);return e}
+const xLeft=[78,140,202,264,326],xRight=[419,481,543,605,667],blue='#25246d';
+function drawPage(){
+ const leftGroup=$('left-numbers'),rightGroup=$('right-numbers');leftGroup.replaceChildren();rightGroup.replaceChildren();
+ if(!state.started){$('svg-time').textContent='03:00';return}
+ const p=currentPage();
+ for(let r=0;r<10;r++)for(let c=0;c<5;c++){
+  const yl=67+r*37,xl=xLeft[c],xr=xRight[c];
+  svgEl('text',{x:xl,y:yl,'font-family':'Arial,Helvetica,sans-serif','font-size':18,'font-weight':600,fill:blue},leftGroup,p.left[r][c]);
+  if(p.cross[r].includes(c))svgEl('line',{x1:xl+31,y1:yl-24,x2:xl+15,y2:yl+10,stroke:'#888','stroke-width':2.4,'stroke-linecap':'round'},leftGroup);
+  const g=svgEl('g',{class:'number-cell',role:'button','aria-label':`第${r+1}行第${c+1}個數字${p.right[r][c]}`},rightGroup);
+  if(state.cursor.shown&&r===state.cursor.row&&c===state.cursor.col)svgEl('rect',{x:xr-7,y:yl-25,width:58,height:36,rx:3,fill:'#eef6ff',stroke:'#77aadf','stroke-width':2},g);
+  else svgEl('rect',{x:xr-7,y:yl-25,width:58,height:36,fill:'transparent'},g);
+  svgEl('text',{x:xr,y:yl,'font-family':'Arial,Helvetica,sans-serif','font-size':18,'font-weight':600,fill:blue},g,p.right[r][c]);
+  if(p.marked.includes(r+'-'+c))svgEl('line',{x1:xr+31,y1:yl-24,x2:xr+15,y2:yl+10,stroke:'#888','stroke-width':2.4,'stroke-linecap':'round'},g);
+  g.addEventListener('click',()=>toggleMark(r,c));
+ }
+ updateGameHead();
+}
+function endSession(){state.ended=true;state.paused=true;state.finishedAt=new Date();currentPage().done=true;recordResult();updateGameHead();switchView('results')}
+function computeResult(){
+ let matched=0,missed=0,wrong=0,totalTarget=0,marked=0;
+ const pageStats=[];
+ state.pages.forEach((p,index)=>{
+  let yes=0,miss=0,no=0,targets=0;
+  for(let r=0;r<10;r++)for(let c=0;c<5;c++){
+   const chosen=p.marked.includes(r+'-'+c),target=isTarget(p,r,c);
+   if(target)targets++;
+   if(target&&chosen)yes++;
+   if(target&&!chosen)miss++;
+   if(!target&&chosen)no++;
+  }
+  matched+=yes;missed+=miss;wrong+=no;totalTarget+=targets;marked+=p.marked.length;
+  pageStats.push({page:index+1,matched:yes,missed:miss,wrong:no,targets,completed:p.done});
+ });
+ return {matched,missed,wrong,totalTarget,marked,pages:pageStats,accuracy:totalTarget?Math.round(matched/totalTarget*100):0,timedOut:state.timedOut,elapsed:state.elapsed.map(n=>Math.round(n/1000))};
+}
+function loadHistory(){try{const h=JSON.parse(localStorage.getItem(LS_HISTORY)||'[]');return Array.isArray(h)?h:[]}catch{return []}}
+function recordResult(){const record=computeResult();record.when=new Date().toLocaleString('zh-TW');record.seconds=Math.round(state.elapsed.reduce((a,b)=>a+b,0)/1000);try{localStorage.setItem(LS_HISTORY,JSON.stringify([record,...loadHistory()].slice(0,20)))}catch{}}
+function renderResults(){const host=$('results-content');host.replaceChildren();
+ if(state.ended){const r=computeResult();
+  const section=document.createElement('div');section.className='panel';
+  section.innerHTML='<h2>本次六頁練習結果</h2><p>這是本模擬器內的練習統計，不是正版維也納測驗計分。</p><div class="result-grid">'+[
+   ['正確劃除',r.matched],['漏劃',r.missed],['誤劃',r.wrong],['目標找到比例',r.accuracy+'%']
+  ].map(([l,v])=>'<div><span>'+l+'</span><strong>'+v+'</strong></div>').join('')+'</div><h3>各頁表現</h3><table><thead><tr><th>頁次</th><th>正確劃除</th><th>漏劃</th><th>誤劃</th><th>狀態</th></tr></thead><tbody>'+r.pages.map(x=>'<tr><td>'+x.page+'</td><td>'+x.matched+'</td><td>'+x.missed+'</td><td>'+x.wrong+'</td><td>'+(x.completed?'完成':'未完成')+'</td></tr>').join('')+'</tbody></table>';
+  const actions=document.createElement('div');actions.className='hero-actions';const again=document.createElement('button');again.className='primary';again.textContent='再練一次';again.addEventListener('click',()=>{startNew();switchView('game')});actions.append(again);section.append(actions);host.append(section);
+ }
+ const history=loadHistory();const wrap=document.createElement('div');wrap.className='panel';wrap.style.marginTop='15px';
+ wrap.innerHTML='<h2>最近練習歷史</h2>'+(history.length?'<table><thead><tr><th>完成時間</th><th>正確</th><th>漏劃</th><th>誤劃</th><th>找到比例</th></tr></thead><tbody>'+history.map(h=>'<tr><td>'+escapeHTML(h.when||'')+'</td><td>'+h.matched+'</td><td>'+h.missed+'</td><td>'+h.wrong+'</td><td>'+h.accuracy+'%</td></tr>').join('')+'</tbody></table>':'<div class="empty-note">還沒有完成紀錄。可以先進入刪數字訓練。</div>');host.append(wrap);
+}
+$('game-primary').addEventListener('click',pauseResume);$('game-next').addEventListener('click',nextPage);
+$('svg-next-btn').addEventListener('click',nextPage);$('svg-next-btn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nextPage()}});
+$('game-restart').addEventListener('click',()=>{if(state.started&&!state.ended&&!confirm('重新開始會丟棄目前尚未完成的六頁作答，確定嗎？'))return;startNew();switchView('game')});
+
+// 遊戲只讀取「實體控制盤」事件；不再對每個遊戲另設一份鍵位。
+// 此版本的刪數字示範操作：左操作桿移格，紅色鍵劃除，中央下白鍵 Next，上長條暫停。
+function dispatchPhysical(id,dir=null){
+ if(view==='settings'){$('controller-test').textContent='已辨識控制盤：'+BUTTON_META[id].label+(dir?' · '+dir:'');for(const b of document.querySelectorAll('[data-control]'))b.classList.toggle('active',b.dataset.control===id);return}
+ if(view!=='game')return;
+ if(id==='leftStick'){
+   if(dir==='up')navCursor(-1,0);else if(dir==='down')navCursor(1,0);else if(dir==='left')navCursor(0,-1);else if(dir==='right')navCursor(0,1);
+ }else if(id==='red')toggleMark(state.cursor.row,state.cursor.col);
+ else if(id==='whiteBottom')nextPage();
+ else if(id==='stripTop')pauseResume();
+ else if(id==='whiteTop'&&!state.started)startNew();
+}
+window.addEventListener('keydown',e=>{
+ if(capture){e.preventDefault();e.stopPropagation();if(e.code==='Escape'){stopCapture();return}
+  if(capture.kind==='key'&&!['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight'].includes(e.code)){prefs.buttons[capture.id].key=e.code;savePrefs();stopCapture();renderSettings()}
+  else if(capture.kind==='stickKey'&&!['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight'].includes(e.code)){prefs.sticks[capture.id][capture.dir]=e.code;savePrefs();stopCapture();renderSettings()}
+  return;
+ }
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ for(const stickId of ['leftStick','rightStick']){const st=prefs.sticks[stickId];for(const dir of ['up','down','left','right'])if(st[dir]===e.code){e.preventDefault();dispatchPhysical(stickId,dir);return}}
+ for(const [id,c] of Object.entries(prefs.buttons))if(c.key===e.code){e.preventDefault();dispatchPhysical(id);return}
+});
+function handlePadButton(index){if(capture&&capture.kind==='pad'){prefs.buttons[capture.id].pad=index;savePrefs();stopCapture();renderSettings();return}
+ if(capture)return;
+ for(const [id,c] of Object.entries(prefs.buttons))if(c.pad===index){dispatchPhysical(id);return}
+}
+function readAxis(gamepad,stick,axis,isX){let val=(gamepad.axes[stick[axis]]||0)*(stick[isX?'invertX':'invertY']?-1:1);return Math.abs(val)<prefs.deadzone?0:val}
+function padLoop(now){
+ const g=(navigator.getGamepads?Array.from(navigator.getGamepads()||[]).find(x=>x&&x.connected):null);
+ const pressed=g?g.buttons.map(x=>x.pressed||x.value>.65):[];
+ if(g){for(let i=0;i<pressed.length;i++)if(pressed[i]&&!previousPadButtons[i])handlePadButton(i)}previousPadButtons=pressed;
+ if(g&&view==='game'&&now-axisNavStamp>180&&!capture){const st=prefs.sticks.leftStick;const x=readAxis(g,st,'x',true),y=readAxis(g,st,'y',false);if(Math.abs(x)>.55||Math.abs(y)>.55){axisNavStamp=now;dispatchPhysical('leftStick',Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'))}}
+ if(now-padStatusTime>500){padStatusTime=now;if(view==='settings'){updateDevice();const live=$('live-axes');if(live){live.textContent=g?'即時類比軸：'+g.axes.map((n,i)=>'軸'+i+' '+n.toFixed(2)).join(' 　'):'即時類比軸：請連接搖桿'}}}
+ if(state.started&&!state.paused&&!state.ended&&!state.timedOut){const dt=Math.max(0,now-state.lastTick);state.elapsed[state.page]+=dt;if(state.page<=2){state.remaining=Math.max(0,state.remaining-dt);if(state.remaining<=0){for(let i=0;i<3;i++)state.pages[i].done=true;state.timedOut=true;state.paused=true;updateGameHead();$('game-phase').innerHTML='<strong>前三頁 3 分鐘已結束</strong> · 按「開始第 4 頁」繼續';}}updateTimerLabel()}
+ state.lastTick=now;requestAnimationFrame(padLoop);
+}
+window.addEventListener('gamepadconnected',updateDevice);window.addEventListener('gamepaddisconnected',updateDevice);
+window.addEventListener('blur',()=>{if(state.started&&!state.paused&&!state.ended){state.paused=true;updateGameHead()}});
+window.addEventListener('visibilitychange',()=>{if(document.hidden&&state.started&&!state.paused&&!state.ended){state.paused=true;updateGameHead()}});
+requestAnimationFrame(padLoop);
+renderResults();drawPage();updatePrimary();
+
+// 允許 GitHub Pages 首頁直接連到「控制盤設定」分頁。
+if(location.hash==='#settings')switchView('settings');
+window.addEventListener('hashchange',()=>{if(location.hash==='#settings')switchView('settings')});
+})();
+</script>
+</body>
+</html>

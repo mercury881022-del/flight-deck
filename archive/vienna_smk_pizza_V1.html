@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FLIGHT DECK｜SMK 立披薩模擬器 V1</title>
+<style>
+:root{color-scheme:dark;--bg:#0c121b;--panel:#151e2b;--line:#303f50;--text:#eaf0f7;--muted:#94a5b7;--green:#24d78b;--yellow:#f4da66}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b40 0,#0d141e 56%,#080e16 100%);color:var(--text);font-family:Inter,'Noto Sans TC','Microsoft JhengHei',system-ui,sans-serif;padding:23px 14px 45px;min-height:100vh;user-select:none;-webkit-user-select:none}main{max-width:1100px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}h1{font-size:clamp(22px,3.6vw,33px);line-height:1.2;margin:4px 0 7px;letter-spacing:.015em}p{margin:0;line-height:1.65}.overline{font:700 11px ui-monospace,SFMono-Regular,monospace;color:#e4ca73;letter-spacing:.14em}.small{font-size:12px;color:var(--muted)}.pill{border:1px solid #435468;color:#abbcce;border-radius:22px;font:700 11px ui-monospace,monospace;padding:7px 11px;white-space:nowrap}
+.machine{background:#0a0c10;border:1px solid #364254;padding:10px;border-radius:19px;box-shadow:0 24px 70px #0008,inset 0 0 0 1px #171c26;overflow:hidden}.machine-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 7px 12px;font:600 12px ui-monospace,monospace;color:#7d90a4}.live{display:inline-flex;gap:7px;align-items:center}.live:before{content:"";background:#667786;width:7px;height:7px;border-radius:50%}.live.active:before{background:#2cf4a2;box-shadow:0 0 12px #2cf4a2}.stage-wrap{position:relative;overflow:hidden;aspect-ratio:16/9;background:#0d0e10;border:1px solid #424a56;border-radius:8px}.stage-wrap canvas{display:block;width:100%;height:100%}.stage-caption{position:absolute;left:15px;top:13px;color:#9ba7ad;font:600 clamp(9px,1.2vw,12px) ui-monospace,monospace;letter-spacing:.1em;pointer-events:none}.stage-bottom{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;justify-content:space-between;color:#87939c;font:600 11px ui-monospace,monospace;pointer-events:none}.wind{color:#d6cd9b}.pane{background:linear-gradient(180deg,#192331,#121b27);border:1px solid var(--line);border-radius:14px;padding:17px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.stat{background:#121b26;border:1px solid #2d3c4c;border-radius:12px;padding:11px 12px}.stat span{display:block;color:#9dabb9;font-size:11px}.stat strong{display:block;font:700 clamp(17px,2.4vw,25px) ui-monospace,monospace;margin-top:3px;font-variant-numeric:tabular-nums}.stat strong.good{color:#59e2aa}
+.controlbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:13px}.button,select{font:700 13px inherit;border-radius:9px;padding:11px 16px;border:1px solid #43546a;background:#28364a;color:#eaf0f7;cursor:pointer}.button:hover{filter:brightness(1.1)}.button.primary{background:#eaca63;color:#17202b;border-color:#f1dc95}.button:disabled{opacity:.35;cursor:not-allowed}select{font:600 13px system-ui,sans-serif;padding:10px 12px}.hint{margin-left:auto;font-size:12px;color:#9aabba}
+.hand-area{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:13px}.hand{display:flex;align-items:center;gap:16px;min-height:185px}.stick{touch-action:none;flex:0 0 auto;position:relative;border:2px solid #52657c;border-radius:50%;width:140px;height:140px;background:radial-gradient(circle,#253344 0,#192433 54%,#111b27 100%);box-shadow:inset 0 0 22px #0008,0 9px 20px #0004;cursor:grab}.stick:active{cursor:grabbing}.stick:before,.stick:after{content:"";position:absolute;background:#435268;pointer-events:none}.stick:before{height:1px;left:10px;right:10px;top:50%}.stick:after{width:1px;top:10px;bottom:10px;left:50%}.thumb{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#9eb7d3,#526985 70%,#32455e);border:2px solid #bdd0e6;box-shadow:0 6px 13px #0009,inset 0 2px 6px #e4eefa44;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}.h-title{font-size:16px;font-weight:750;margin-bottom:5px}.h-description{font-size:12px;line-height:1.7;color:#afbdca}.axis{display:inline-block;margin-top:11px;font:700 11px ui-monospace,monospace;color:#edd789;border:1px solid #514c3d;padding:5px 7px;border-radius:5px}.hand-id{font:600 11px ui-monospace,monospace;color:#9aabc0;margin-bottom:4px;letter-spacing:.06em}
+footer{margin-top:15px;color:#92a3b4;font-size:12px;line-height:1.7}.status{color:#e9d18d;font-weight:650}
+@media(max-width:740px){body{padding:13px 9px 28px}.hand-area{gap:8px}.hand{flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:260px;padding:12px 8px}.stick{width:126px;height:126px}.thumb{width:54px;height:54px}.h-title{font-size:14px}.h-description{font-size:11px}.hint{margin-left:0;flex-basis:100%}.stats{grid-template-columns:repeat(2,1fr)}header{flex-wrap:wrap}.pane{padding:9px}.machine{padding:7px}}
+@media(max-width:370px){.stick{width:108px;height:108px}.thumb{width:47px;height:47px}.h-description{font-size:10px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="overline">FLIGHT DECK · PILOT APTITUDE LAB</div><h1>SMK｜立披薩平衡模擬器</h1><p class="small">雙手協調・橫向位置・前後距離・角度平衡・隨機風力擾動</p></div><div class="pill">個人練習版 V1 · 非官方</div></header>
+<div class="machine"><div class="machine-top"><span>SMK SENSOMOTOR COORDINATION</span><span class="live" id="live">READY</span></div>
+<div class="stage-wrap"><canvas id="stage" width="960" height="540" aria-label="透視立體空間中黃色虛線披薩、綠色參考底座與風力擾動的練習畫面"></canvas><div class="stage-caption">3D STABILITY · POSITION &amp; BALANCE</div><div class="stage-bottom"><span id="stageMode">● 等待開始</span><span class="wind" id="windText">WIND —</span></div></div></div>
+<div class="stats"><div class="stat"><span>剩餘時間</span><strong id="time">01:30</strong></div><div class="stat"><span>位置偏移</span><strong id="offset">+0.54</strong></div><div class="stat"><span>傾斜角度</span><strong id="tilt">+10°</strong></div><div class="stat"><span>穩定維持時間</span><strong class="good" id="steady">0.0s</strong></div></div>
+<div class="controlbar"><button class="button primary" id="start">開始練習</button><button class="button" id="reset">重新開始</button><label class="small" for="difficulty">風力</label><select id="difficulty"><option value="normal">標準擾動</option><option value="easy">微風</option><option value="hard">強風</option></select><label class="small" for="duration">時間</label><select id="duration"><option value="90">90 秒</option><option value="60">60 秒</option><option value="120">120 秒</option><option value="0">不限時</option></select><span class="hint" id="hint">目標：讓黃色扇形圓心靠近綠色底座，並保持直立。</span></div>
+<div class="hand-area">
+<section class="pane hand"><div class="stick" id="leftStick" role="group" aria-label="左手橫向搖桿，水平拖曳"><div class="thumb" id="leftThumb"></div></div><div><div class="hand-id">LEFT HAND</div><div class="h-title">左手｜左右位置 X</div><div class="h-description">左右拖動控制圓心位置。<br>刻意設定較敏感，幅度要小。</div><div class="axis">滑鼠 / 觸控 / A、D</div></div></section>
+<section class="pane hand"><div class="stick" id="rightStick" role="group" aria-label="右手方向搖桿，可垂直和水平拖曳"><div class="thumb" id="rightThumb"></div></div><div><div class="hand-id">RIGHT HAND</div><div class="h-title">右手｜遠近 + 擺動</div><div class="h-description">上下拖動控制遠近及大小。<br>左右拖動抵抗披薩的傾斜。</div><div class="axis">滑鼠 / 觸控 / ←→↑↓</div></div></section>
+</div>
+<footer><p id="feedback">畫面已載入。開始後會出現不規則風力，黃色披薩的圓心位置、角度和大小會連續改變。按住或拖動兩個搖桿進行練習。</p><p style="margin-top:6px">說明：本作品依個人正版練習心得重建，無 SCHUHFRIED 正版控制器、物理演算法或計分資料；外觀與節奏為近似模擬，非正式測驗。</p></footer>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('stage'),ctx=canvas.getContext('2d');
+const TAU=Math.PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const settings={running:false,done:false,elapsed:0,stability:0,wind:0,windAim:0,nextGust:1.5,x:0.54,vx:0,angle:0.18,va:0,depth:0.25,vd:0,noise:0,time:90};
+let last=0,raf=null;
+const control={left:{x:0,y:0,pointer:null},right:{x:0,y:0,pointer:null}};
+const keys=new Set();
+function setStickVisual(side){const el=$(side+'Thumb'),c=control[side],r=side==='left'?42:42;el.style.transform=`translate(calc(-50% + ${c.x*r}px), calc(-50% + ${c.y*r}px))`;}
+function stickSetup(side){const el=$(side+'Stick'),c=control[side];const move=e=>{const b=el.getBoundingClientRect();let x=(e.clientX-(b.left+b.width/2))/(b.width*.31),y=(e.clientY-(b.top+b.height/2))/(b.height*.31);const mag=Math.hypot(x,y);if(mag>1){x/=mag;y/=mag}c.x=clamp(x,-1,1);c.y=side==='left'?0:clamp(y,-1,1);setStickVisual(side);};
+ el.addEventListener('pointerdown',e=>{if(c.pointer!==null)return;c.pointer=e.pointerId;el.setPointerCapture(e.pointerId);move(e);e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(c.pointer===e.pointerId){move(e);e.preventDefault()}});
+ const end=e=>{if(c.pointer!==e.pointerId)return;c.pointer=null;c.x=0;c.y=0;setStickVisual(side);e.preventDefault()};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',e=>{if(c.pointer===e.pointerId){c.pointer=null;c.x=0;c.y=0;setStickVisual(side)}})
+}
+stickSetup('left');stickSetup('right');
+const recognized=new Set(['a','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
+document.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(recognized.has(k)){keys.add(k);e.preventDefault()}if(k===' '&&!e.repeat){e.preventDefault();toggle()}});
+document.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys.delete(k)});
+window.addEventListener('blur',()=>{keys.clear();for(const c of Object.values(control)){c.x=c.y=0}});
+function input(){return {lx:clamp(control.left.x+Number(keys.has('d'))-Number(keys.has('a')),-1,1),rx:clamp(control.right.x+Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),-1,1),ry:clamp(control.right.y+Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')),-1,1)}}
+function reset(){settings.running=false;settings.done=false;settings.elapsed=0;settings.stability=0;settings.wind=0;settings.windAim=0;settings.nextGust=1.5;settings.x=.54;settings.vx=0;settings.angle=.18;settings.va=0;settings.depth=.25;settings.vd=0;settings.noise=0;settings.time=Number($('duration').value);$('start').textContent='開始練習';$('live').className='live';$('live').textContent='READY';$('stageMode').textContent='● 等待開始';$('hint').textContent='目標：讓黃色扇形圓心靠近綠色底座，並保持直立。';$('feedback').textContent='拖動左手搖桿控制橫向；右手搖桿同時調整傾斜與前後遠近。';refreshStats();render()}
+function toggle(){if(settings.done){reset()}settings.running=!settings.running;$('start').textContent=settings.running?'暫停練習':'繼續練習';$('live').className=settings.running?'live active':'live';$('live').textContent=settings.running?'RUNNING':'PAUSED';$('stageMode').textContent=settings.running?'● 練習進行中':'Ⅱ 已暫停';if(settings.running){$('feedback').textContent='盡量讓扇形圓心靠近綠色底座的中心，並在風力擾動下保持直立。';last=performance.now()}}
+$('start').addEventListener('click',toggle);$('reset').addEventListener('click',reset);$('duration').addEventListener('change',()=>{if(!settings.running)reset()});
+function update(dt){const s=settings,mode=$('difficulty').value,amp=mode==='easy'?.40:mode==='hard'?1.65:1;
+ s.elapsed+=dt;
+ if(s.elapsed>=s.nextGust){s.windAim=(Math.random()*2-1)*amp;s.nextGust=s.elapsed+1.3+Math.random()*3.5}
+ s.wind+=(s.windAim-s.wind)*Math.min(1,dt*1.5);
+ const c=input();
+ s.vx+=(c.lx*13.5+s.wind*1.0-s.x*0.35-s.vx*3.4)*dt;s.x=clamp(s.x+s.vx*dt,-1.6,1.6);if(Math.abs(s.x)>=1.6)s.vx=0;
+ s.va+=(c.rx*7.6+s.wind*1.4+s.angle*0.35-s.va*3.0)*dt;s.angle=clamp(s.angle+s.va*dt,-1.22,1.22);if(Math.abs(s.angle)>=1.22)s.va*=.65;
+ s.vd+=(c.ry*4.1+s.wind*.15-s.depth*.27-s.vd*3.0)*dt;s.depth=clamp(s.depth+s.vd*dt,-1.1,1.1);if(Math.abs(s.depth)>=1.1)s.vd=0;
+ s.noise+=dt;
+ if(Math.abs(s.x)<.15&&Math.abs(s.angle)<.15&&Math.abs(s.depth)<.2)s.stability+=dt;
+ if(s.time>0&&s.elapsed>=s.time){s.running=false;s.done=true;$('start').textContent='再練一次';$('live').className='live';$('live').textContent='FINISHED';$('stageMode').textContent='■ 本回合完成';$('feedback').textContent=`本回合完成，穩定維持 ${s.stability.toFixed(1)} 秒；這只是本模擬器內部指標，不代表正式測驗成績。`}
+}
+function refreshStats(){const s=settings,sec=s.time===0?s.elapsed:Math.max(0,s.time-s.elapsed);$('time').textContent=(s.time===0?'＋':'')+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0');$('offset').textContent=(s.x>=0?'+':'')+s.x.toFixed(2);$('tilt').textContent=(s.angle>=0?'+':'')+Math.round(s.angle*180/Math.PI)+'°';$('steady').textContent=s.stability.toFixed(1)+'s';let dir=s.wind<-.12?'←':s.wind>.12?'→':'—';$('windText').textContent='WIND '+dir+' '+Math.round(Math.abs(s.wind)*100)+'%'}
+function line(x,y,x2,y2,color='#33373b',width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
+function render(){const c=ctx,s=settings;const W=960,H=540;c.clearRect(0,0,W,H);c.fillStyle='#121315';c.fillRect(0,0,W,H);
+ const grad=c.createRadialGradient(500,260,50,500,270,580);grad.addColorStop(0,'#18191c');grad.addColorStop(1,'#0a0b0d');c.fillStyle=grad;c.fillRect(0,0,W,H);
+ // 3D perspective room geometry — screenshot-inspired dark wireframe.
+ c.strokeStyle='#34363a';c.lineWidth=1.5;c.strokeRect(42,38,876,461);c.strokeStyle='#393b3e';c.strokeRect(300,132,360,252);
+ const corners=[[42,38,300,132],[918,38,660,132],[42,499,300,384],[918,499,660,384]];for(const q of corners)line(...q,'#383a3d',1.4);
+ line(300,384,660,384,'#353638',1.2);line(300,132,660,132,'#353638',1.2);
+ // Subtle ground plane and target marker.
+ const tx=454,ty=401;
+ line(tx,298,tx,ty,'#12cd73',4);line(tx-26,ty,tx+26,ty,'#11d774',4);
+ ctx.fillStyle='#11cd72';ctx.beginPath();ctx.arc(tx,ty,3,0,TAU);ctx.fill();
+ // Size responds to distance as well as small independent size fluctuation.
+ let size=clamp(1+s.depth*.27+Math.sin(s.noise*1.4)*.045,.57,1.43);
+ let px=tx+s.x*195,py=ty+s.depth*43;
+ // Projection shadow on floor.
+ c.beginPath();c.ellipse(px,452,47*size,7*size,0,0,TAU);c.fillStyle='rgba(0,0,0,.28)';c.fill();
+ // Draw pizza shape as a dotted wedge pivoting about its tip.
+ c.save();c.translate(px,py);c.rotate(s.angle);c.scale(size,size);
+ let R=104;let a=-Math.PI/2,b=-Math.PI/2+.74;
+ c.lineWidth=3.3;c.strokeStyle='#e8d45c';c.setLineDash([3.2,7.2]);c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(0,0);c.lineTo(R*Math.cos(a),R*Math.sin(a));c.arc(0,0,R,a,b,false);c.closePath();c.stroke();c.setLineDash([]);
+ c.fillStyle='#f1db64';c.beginPath();c.arc(0,0,3.5,0,TAU);c.fill();c.restore();
+ // Small unfilled target origin marker on actual x (no extra score overlay).
+ c.beginPath();c.arc(px,py,3.5,0,TAU);c.fillStyle='#f3d95a';c.fill();
+ // No overlay on the training display; monitoring is below.
+}
+function frame(t){const dt=last?clamp((t-last)/1000,0,.035):0;last=t;if(settings.running)update(dt);render();refreshStats();raf=requestAnimationFrame(frame)}
+reset();raf=requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

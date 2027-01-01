@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vienna Multitasking — 寬版 V3</title>
+<style>
+  :root { color-scheme: light; }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e2e2e2;font-family:Arial,'Noto Sans TC',sans-serif}
+  main{width:min(100%,960px);margin:0 auto;background:#f5f5f5}
+  #game{display:block;width:100%;height:auto;aspect-ratio:600/338;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .click-number{cursor:pointer}
+  .click-number:hover text{fill:#394caa}
+  .next-zone{cursor:pointer}
+  .next-zone:hover rect{filter:brightness(.96)}
+  .caption{padding:12px 14px 20px;text-align:center;font-size:13px;color:#4b4b4b;background:#f5f5f5}
+</style>
+</head>
+<body>
+<main>
+<svg id="game" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="寬版維也納多工處理畫面，左右兩欄各十行五個四位數，右側計時器與按鈕，下方四行英文數字配對。">
+<rect width="960" height="540" fill="#fdfdfd"/>
+<!-- 與第一張 600×338 畫面一致的寬幅版型，保留第二張的內容與質感 -->
+<rect x="52" y="28" width="696" height="391" fill="#aaa" stroke="#777" stroke-width="2"/>
+<rect x="70" y="36" width="316" height="374" fill="#fff" stroke="#ccc" stroke-width="2"/>
+<rect x="409" y="36" width="319" height="374" fill="#fff" stroke="#ccc" stroke-width="2"/>
+<g id="left-numbers"></g>
+<g id="right-numbers"></g>
+<!-- 右邊控制列沿用第一張寬版佈局 -->
+<rect x="776" y="27" width="152" height="57" fill="#aaa" stroke="#555" stroke-width="2"/>
+<rect x="782" y="32" width="140" height="46" fill="#050505" stroke="#555" stroke-width="2"/>
+<text id="time" x="852" y="65" fill="#00a930" font-family="'Courier New',monospace" font-size="34" font-weight="bold" text-anchor="middle" letter-spacing="-2">00:00</text>
+<g id="calendar"><rect x="776" y="135" width="152" height="65" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 139H924" stroke="#eee" stroke-width="2"/><text x="852" y="174" text-anchor="middle" fill="#393939" font-size="21">Calendar</text></g>
+<g id="telephone"><rect x="776" y="226" width="152" height="65" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 230H924" stroke="#eee" stroke-width="2"/><text x="852" y="264" text-anchor="middle" fill="#393939" font-size="20">Teleph. book</text></g>
+<g id="next" class="next-zone" role="button" tabindex="0" aria-label="產生下一組練習數字"><rect x="776" y="351" width="152" height="68" fill="#aaa" stroke="#555" stroke-width="2"/><path d="M780 355H924" stroke="#eee" stroke-width="2"/><text x="852" y="391" text-anchor="middle" fill="#393939" font-size="22">Next</text></g>
+<!-- 底部題目：第二張的五欄四行內容，按照第一張的橫向比例縮排 -->
+<rect x="52" y="427" width="876" height="102" fill="#fffde0" stroke="#999" stroke-width="2"/>
+<g id="bottom-words"></g>
+</svg>
+<div class="caption">依第一張圖片採 600:338 寬畫面比例；依第二張圖片保留十行五欄數字、灰白界面、下方四行字詞。右側數字可點擊劃除；Next 可換題。非官方練習介面。</div>
+</main>
+<script>
+(()=>{
+ const svgns='http://www.w3.org/2000/svg';
+ const leftStart=[["1139", "1136", "1145", "1126", "1132"], ["0913", "0927", "0922", "0933", "0923"], ["2021", "2016", "2019", "2013", "2025"], ["0015", "0021", "0014", "0026", "0029"], ["1622", "1614", "1637", "1653", "1645"], ["1012", "1002", "1008", "1021", "1018"], ["1221", "1224", "1218", "1219", "1222"], ["1455", "1452", "1447", "1450", "1449"], ["1702", "1709", "1721", "1749", "1717"], ["1338", "1313", "1317", "1319", "1333"]];
+ const rightStart=[["1146", "1132", "1139", "1136", "1126"], ["0922", "0933", "0923", "0913", "0923"], ["2016", "2025", "2013", "2021", "2021"], ["0026", "0014", "0029", "0014", "0029"], ["1653", "1622", "1637", "1622", "1614"], ["1021", "1018", "1012", "1008", "1002"], ["1218", "1218", "1219", "1221", "1218"], ["1447", "1449", "1447", "1449", "1452"], ["1702", "1717", "1749", "1749", "1709"], ["1313", "1319", "1333", "1317", "1319"]];
+ const leftCrossStart=[[1, 4], [2, 4], [0, 4], [2, 4], [0, 1, 4], [1, 3], [0, 2], [2, 4], [3], [3, 4]];
+ const bottom=[["22", "18", "1,230", "doctor", "23"], ["920", "dentist", "20", "1,020", "1,240"], ["lawyer", "1,210", "physical therapist", "21", "24"], ["1,220", "real estate agent", "19", "1,200", "veterinarian"]];
+ const el=id=>document.getElementById(id);
+ let left=leftStart.map(r=>r.slice()),right=rightStart.map(r=>r.slice()),cross=leftCrossStart.map(r=>r.slice()),selected=new Set();
+ const make=(tag,attrs,parent,text)=>{const n=document.createElementNS(svgns,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;parent.append(n);return n};
+ const blue='#262267', stroke='#777';
+ const xLeft=[78,140,202,264,326],xRight=[419,481,543,605,667];
+ const yTop=67,dy=37;
+ function draw(){
+  el('left-numbers').replaceChildren();el('right-numbers').replaceChildren();
+  left.forEach((row,r)=>row.forEach((n,c)=>{
+   const x=xLeft[c],y=yTop+r*dy;
+   make('text',{x,y,'font-family':'Arial,Helvetica,sans-serif','font-size':18,'font-stretch':'condensed','font-weight':600,fill:blue},el('left-numbers'),n);
+   if(cross[r].includes(c))make('line',{x1:x+31,y1:y-24,x2:x+15,y2:y+10,stroke,'stroke-width':2.2,'stroke-linecap':'round'},el('left-numbers'));
+  }));
+  right.forEach((row,r)=>row.forEach((n,c)=>{
+   const x=xRight[c],y=yTop+r*dy,idx=r+'-'+c;
+   const g=make('g',{'class':'click-number',role:'button',tabindex:'0','aria-label':'第'+(r+1)+'行第'+(c+1)+'個數字：'+n},el('right-numbers'));
+   make('rect',{x:x-5,y:y-22,width:60,height:34,fill:'transparent'},g);
+   make('text',{x,y,'font-family':'Arial,Helvetica,sans-serif','font-size':18,'font-weight':600,fill:blue},g,n);
+   if(selected.has(idx))make('line',{x1:x+31,y1:y-24,x2:x+15,y2:y+10,stroke,'stroke-width':2.2,'stroke-linecap':'round'},g);
+   const toggle=()=>{selected.has(idx)?selected.delete(idx):selected.add(idx);draw()};
+   g.addEventListener('click',toggle);
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+  }));
+ }
+ const bottomG=el('bottom-words');
+ bottom.forEach((row,r)=>row.forEach((word,c)=>{
+  make('text',{x:139+c*171,y:451+r*23,'text-anchor':'middle','font-family':'Arial,Helvetica,sans-serif','font-size':15.5,'font-weight':600,fill:blue},bottomG,word)
+ }));
+ let started=Date.now(),ticker=null;
+ function startTimer(){if(ticker)return;ticker=setInterval(()=>{let n=Math.floor((Date.now()-started)/1000);el('time').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')},250)}
+ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function next(){
+  const seen=new Set();
+  left=[];right=[];cross=[];selected=new Set();
+  for(let r=0;r<10;r++){
+   let prefix;do{prefix=String(Math.floor(Math.random()*100)).padStart(2,'0')}while(seen.has(prefix));seen.add(prefix);
+   const ls=Array.from({length:5},()=>prefix+String(Math.floor(Math.random()*100)).padStart(2,'0'));
+   const crossed=[];
+   // 有些行可能沒有需要劃掉的項目；也可能有多個。
+   for(let c=0;c<5;c++)if(Math.random()<.3)crossed.push(c);
+   const selectedValues=crossed.map(i=>ls[i]);
+   const rs=Array.from({length:5},()=>Math.random()<.67&&ls.length?ls[Math.floor(Math.random()*ls.length)]:prefix+String(Math.floor(Math.random()*100)).padStart(2,'0'));
+   if(Math.random()<.7&&selectedValues.length)rs[Math.floor(Math.random()*rs.length)]=selectedValues[Math.floor(Math.random()*selectedValues.length)];
+   left.push(ls);right.push(shuffle(rs));cross.push(crossed);
+  }
+  started=Date.now();startTimer();draw();
+ }
+ el('next').addEventListener('click',next);
+ el('next').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}});
+ draw();startTimer();
+})();
+</script>
+</body>
+</html>

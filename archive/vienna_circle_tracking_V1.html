@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FLIGHT DECK｜圓圈跳格辨識模擬器 V1</title>
+<style>
+:root{--bg:#09101c;--surface:#111b2b;--border:#29394d;--txt:#edf5ff;--muted:#91a4bd;--green:#12ae63;--gold:#f3ba64}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 100% 60% at 50% -20%,#19334e 0%,#0c1826 45%,var(--bg) 100%);color:var(--txt);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.page{max-width:1020px;margin:0 auto;padding:27px 19px 44px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{font-size:12px;color:#a6bbd0;letter-spacing:.15em;font-weight:800}
+.chip{font-size:11px;letter-spacing:.09em;color:#a5c5d7;border:1px solid #3b5367;border-radius:999px;padding:7px 11px}
+h1{margin:14px 0 8px;font-size:clamp(23px,3.8vw,35px);line-height:1.25;letter-spacing:-.04em}
+.intro{margin:0 0 22px;line-height:1.7;color:#a3b5c9;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(285px,.78fr);align-items:start;gap:16px}
+.stage-panel{border:1px solid var(--border);background:#0c121b;border-radius:17px;overflow:hidden;box-shadow:0 18px 44px #0004}
+.stage-header{padding:13px 17px;display:flex;justify-content:space-between;gap:10px;align-items:center;background:#121e2d;border-bottom:1px solid #283447;color:#b1c3d7;font:11px ui-monospace,Consolas,monospace;letter-spacing:.08em}
+.stage-header #stateLabel{color:#c2d7e6}
+.board{position:relative;background:#000;padding:8px 12px;display:flex;align-items:center;justify-content:center}
+#circlesSvg{width:100%;max-height:min(70vh,490px);aspect-ratio:1/1;touch-action:manipulation;display:block}
+#circlesSvg .dot{fill:#000;stroke:#747474;stroke-width:1.8;transition:fill 80ms,stroke 80ms}
+#circlesSvg .dot.current{fill:#fff;stroke:#fff;filter:drop-shadow(0 0 3px #ffffff6b)}
+.stage-footer{background:#0c121b;padding:14px 15px 18px;display:flex;gap:14px;align-items:center;justify-content:center}
+.response{width:100px;height:100px;max-width:29vw;max-height:29vw;border-radius:50%;border:5px solid #5cdf9a;background:radial-gradient(circle at 35% 25%,#27d984,#0fa65d 70%);box-shadow:inset 0 -5px 0 #137b4b,0 0 0 6px #153a2b,0 8px 19px #0009;cursor:pointer;color:white;font-weight:900;font-size:18px;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .075s}
+.response:active,.response.pressed{transform:scale(.93);filter:brightness(1.12)}
+.response:disabled{filter:grayscale(1);opacity:.45;cursor:not-allowed}
+.action-hint{display:flex;flex-direction:column;gap:5px;color:#d6e6ef;font-size:14px}
+.action-hint small{color:#879db1;font-size:12px;line-height:1.45}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{border:1px solid var(--border);background:linear-gradient(180deg,#142034,#101b2b);padding:17px;border-radius:14px}
+.panel h2{font-size:15px;margin:0 0 12px;letter-spacing:.015em}
+.controlgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:6px;color:#9ab0c3;font-size:12px}
+select{font:inherit;font-size:14px;color:#e6f0fd;background:#202e42;border:1px solid #40536b;border-radius:9px;padding:10px 10px;width:100%;outline-offset:2px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+button{font:inherit}
+.btn{min-height:43px;border-radius:10px;border:1px solid #435571;background:#25344a;color:#e7effa;cursor:pointer;font-weight:750;transition:filter .15s}
+.btn:hover{filter:brightness(1.13)}
+.btn.primary{border-color:#d1e7ed;background:#f1f6f9;color:#102032}
+.btn:disabled{cursor:not-allowed;opacity:.5}
+.statusline{font-size:13px;margin-top:12px;color:#adc0d0;min-height:20px}
+.statusline.good{color:#68e6a0}.statusline.warn{color:#f1c37d}.statusline.bad{color:#ff9e95}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#0d1725;border:1px solid #26384b;border-radius:11px;padding:12px}
+.stat strong{display:block;font:700 25px ui-monospace,Consolas,monospace;letter-spacing:-.06em}
+.stat span{display:block;font-size:12px;color:#9eb3c6;margin-top:2px}
+.remaining{display:flex;justify-content:space-between;color:#b8cada;font-size:13px;margin-bottom:10px}
+.bar{height:5px;border-radius:99px;background:#2a3b50;overflow:hidden}
+.bar>div{height:100%;width:100%;background:#54bce9;transition:width .12s}
+.note{margin:0;color:#a3b5c8;font-size:12px;line-height:1.7}
+.note b{color:#e7f3ff}
+.end-overlay{position:absolute;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;pointer-events:none;padding:24px;text-align:center}
+.end-overlay.show{display:flex}
+.end-overlay strong{color:#fff;font-size:27px}
+.end-overlay span{color:#bbc6d2;font-size:14px}
+@media (max-width:740px){.page{padding:20px 12px 32px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side .settings{grid-column:1/-1}.stage-panel{max-width:620px;margin:auto;width:100%}.board{padding:3px 16px}.stage-header{padding:10px 13px}.stage-footer{padding:14px}.response{width:88px;height:88px}}
+@media (max-width:440px){.side{grid-template-columns:1fr}.side .settings{grid-column:auto}.controlgrid{gap:8px}.stats{grid-template-columns:repeat(2,1fr)}#circlesSvg{max-height:none}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="header"><span class="brand">✈ FLIGHT DECK · PILOT APTITUDE LAB</span><span class="chip">OFFLINE PRACTICE · V1</span></div>
+  <h1>圓圈跳格辨識 <span style="color:#9aafc3;font-size:.54em;letter-spacing:0">CIRCLE TRACKING</span></h1>
+  <p class="intro">依你做過的測驗描述還原：32 個圓圈沿大圓排列，其他是黑色圈圈，只有目前所在位置變白色。<b style="color:#eaf4ff">白圈偶爾跳過一格時，立即按綠色圓形按鈕。</b></p>
+  <div class="layout">
+    <section class="stage-panel">
+      <div class="stage-header"><span>CIRCLE TRACKING · 32 POSITIONS</span><span id="stateLabel">● READY</span></div>
+      <div class="board">
+        <svg id="circlesSvg" viewBox="0 0 400 400" aria-label="沿大圓排列的32個圈圈，只有一顆白色圈圈會移動" role="img">
+          <rect x="0" y="0" width="400" height="400" fill="#000"/>
+          <g id="circleNodes"></g>
+        </svg>
+        <div class="end-overlay" id="endOverlay"><strong id="endTitle">測驗結束</strong><span id="endInfo"></span></div>
+      </div>
+      <div class="stage-footer">
+        <button id="respondBtn" class="response" aria-label="偵測到跳格，按下綠色按鈕" disabled>按下</button>
+        <div class="action-hint"><b>偵測到跳格就按下</b><small>電腦鍵盤可按 <b>Space 空白鍵</b><br/>手機可直接點擊綠色圓圈</small></div>
+      </div>
+    </section>
+    <section class="side">
+      <div class="panel settings">
+        <h2>練習設定</h2>
+        <div class="controlgrid">
+          <label class="field">移動速度<select id="speedSelect">
+            <option value="1200">慢速（1.2 秒／格）</option>
+            <option value="900">入門（0.9 秒／格）</option>
+            <option value="700" selected>標準（0.7 秒／格）</option>
+            <option value="500">進階（0.5 秒／格）</option>
+            <option value="350">挑戰（0.35 秒／格）</option>
+          </select></label>
+          <label class="field">每回合時間<select id="durationSelect">
+            <option value="60">60 秒</option>
+            <option value="120" selected>120 秒</option>
+            <option value="180">180 秒</option>
+            <option value="300">300 秒</option>
+            <option value="0">不限時間</option>
+          </select></label>
+          <label class="field">跳格頻率<select id="chanceSelect">
+            <option value="0.07">稀少</option>
+            <option value="0.13" selected>一般</option>
+            <option value="0.20">偏多</option>
+          </select></label>
+          <label class="field">提示模式<select id="feedbackSelect">
+            <option value="hidden" selected>仿真（不提示答案）</option>
+            <option value="training">教學（顯示對錯）</option>
+          </select></label>
+        </div>
+        <div class="buttons"><button id="startBtn" class="btn primary">開始測驗</button><button id="resetBtn" class="btn">重設</button></div>
+        <div id="statusText" class="statusline" role="status">準備就緒。白圈移動時注意有沒有跳格。</div>
+      </div>
+      <div class="panel">
+        <h2>本回合統計</h2>
+        <div class="remaining"><span>剩餘時間</span><b id="remainTxt">02:00</b></div>
+        <div class="bar"><div id="progress"></div></div>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><strong id="hitTxt" style="color:#60e7a2">0</strong><span>成功偵測</span></div>
+          <div class="stat"><strong id="missTxt">0</strong><span>漏按</span></div>
+          <div class="stat"><strong id="falseTxt">0</strong><span>誤按</span></div>
+          <div class="stat"><strong id="averageTxt">—</strong><span>平均反應（ms）</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>練習說明</h2>
+        <p class="note">白色圈圈平常前進 <b>1 格</b>，偶爾會直接前進 <b>2 格</b>（中間跳過 1 格）。出現跳格時，在下一次移動前按綠色按鈕。<br><br>本頁是依你的現場體驗自製的<b>非官方練習工具</b>；實際移動方向、速度、跳格分布與計分標準尚未確認，並非正式 SCHUHFRIED 系統。</p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const nodeContainer=$('circleNodes');
+ const nodes=[];
+ const NS='http://www.w3.org/2000/svg';
+ for(let i=0;i<32;i++){
+  const a=-Math.PI/2+(Math.PI*2*i)/32;
+  const el=document.createElementNS(NS,'circle');
+  el.setAttribute('cx',String(200+158*Math.cos(a)));
+  el.setAttribute('cy',String(200+158*Math.sin(a)));
+  el.setAttribute('r','8.1');
+  el.setAttribute('class','dot');
+  nodeContainer.appendChild(el);nodes.push(el);
+ }
+ let state='ready';let position=0, pending=null;
+ let stepTimer=null, clockTimer=null;
+ let hits=0,misses=0,falseAlarms=0, reactions=[];
+ let elapsedMs=0,startedAt=0, lastJumpStep=-5, totalSteps=0;
+ let durationMs=120000;
+ const darkEl=$('respondBtn');
+ function render(){nodes.forEach((el,i)=>el.classList.toggle('current',i===position));}
+ function fmt(t){if(!Number.isFinite(t))return '∞';let sec=Math.ceil(Math.max(0,t)/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+ function activeElapsed(){return elapsedMs+(state==='running'?performance.now()-startedAt:0)}
+ function renderStats(){
+   $('hitTxt').textContent=hits;$('missTxt').textContent=misses;$('falseTxt').textContent=falseAlarms;
+   $('averageTxt').textContent=reactions.length?String(Math.round(reactions.reduce((a,b)=>a+b,0)/reactions.length)):'—';
+   $('remainTxt').textContent=durationMs===0?'∞':fmt(durationMs-activeElapsed());
+   $('progress').style.width=(durationMs===0?'100':Math.max(0,100-100*activeElapsed()/durationMs))+'%';
+ }
+ function setStatus(text,kind=''){$('statusText').textContent=text;$('statusText').className='statusline '+kind}
+ function setState(next){state=next;$('startBtn').textContent=next==='running'?'暫停':next==='paused'?'繼續測驗':next==='finished'?'重新開始':'開始測驗';
+  $('stateLabel').textContent=next==='running'?'● RUNNING':next==='paused'?'Ⅱ PAUSED':next==='finished'?'■ FINISHED':'● READY';
+  $('respondBtn').disabled=next!=='running';
+  ['speedSelect','durationSelect','chanceSelect','feedbackSelect'].forEach(id=>$(id).disabled=(next==='running'||next==='paused'));
+ }
+ function cancelTimers(){if(stepTimer!==null)clearTimeout(stepTimer);if(clockTimer!==null)clearInterval(clockTimer);stepTimer=null;clockTimer=null}
+ function scorePendingMiss(){if(pending&&!pending.answered){misses++;pending=null;return true}pending=null;return false}
+ function tick(){
+  if(state!=='running')return;
+  const missed=scorePendingMiss();
+  totalSteps++;
+  const chance=Number($('chanceSelect').value);
+  const isJump=totalSteps-lastJumpStep>=3&&Math.random()<chance;
+  if(isJump)lastJumpStep=totalSteps;
+  position=(position+(isJump?2:1))%32;
+  render();
+  if(isJump)pending={seenAt:performance.now(),answered:false};
+  if(missed&&$('feedbackSelect').value==='training')setStatus('上一個跳格未反應，已計為漏按。','warn');
+  renderStats();
+  stepTimer=setTimeout(tick,Number($('speedSelect').value));
+ }
+ function finish(){
+  if(state!=='running')return;
+  elapsedMs=activeElapsed();cancelTimers();scorePendingMiss();setState('finished');renderStats();
+  $('endOverlay').classList.add('show');
+  $('endTitle').textContent='測驗結束';
+  $('endInfo').textContent='命中 '+hits+'　·　漏按 '+misses+'　·　誤按 '+falseAlarms;
+  setStatus('回合完成。可調整速度後再練習。');
+ }
+ function pause(){
+  if(state!=='running')return;
+  elapsedMs=activeElapsed();cancelTimers();setState('paused');renderStats();setStatus('已暫停；繼續後接續目前圈圈位置。');
+ }
+ function begin({resume=false}={}){
+  if(!resume){
+   cancelTimers();position=0;pending=null;totalSteps=0;lastJumpStep=-5;hits=0;misses=0;falseAlarms=0;reactions=[];elapsedMs=0;
+   durationMs=Number($('durationSelect').value)*1000;
+   $('endOverlay').classList.remove('show');
+   render();
+  }
+  startedAt=performance.now();setState('running');setStatus('專注觀察白圈。跳格時按綠色圓圈。');
+  renderStats();
+  stepTimer=setTimeout(tick,Number($('speedSelect').value));
+  clockTimer=setInterval(()=>{renderStats();if(durationMs&&activeElapsed()>=durationMs)finish()},100);
+ }
+ function respond(){
+  if(state!=='running')return;
+  darkEl.classList.add('pressed');setTimeout(()=>darkEl.classList.remove('pressed'),110);
+  if(pending&&!pending.answered){
+   pending.answered=true;hits++;reactions.push(Math.max(0,performance.now()-pending.seenAt));
+   if($('feedbackSelect').value==='training')setStatus('偵測正確！','good');
+  }else{
+   falseAlarms++;
+   if($('feedbackSelect').value==='training')setStatus('這次沒有跳格。','bad');
+  }
+  renderStats();
+ }
+ function reset(){cancelTimers();position=0;pending=null;totalSteps=0;lastJumpStep=-5;hits=0;misses=0;falseAlarms=0;reactions=[];elapsedMs=0;
+  durationMs=Number($('durationSelect').value)*1000;
+  $('endOverlay').classList.remove('show');setState('ready');setStatus('準備就緒。白圈移動時注意有沒有跳格。');render();renderStats();
+ }
+ $('startBtn').addEventListener('click',()=>{if(state==='running')pause();else begin({resume:state==='paused'})});
+ $('resetBtn').addEventListener('click',reset);
+ $('respondBtn').addEventListener('click',respond);
+ document.addEventListener('keydown',ev=>{
+  if(ev.code!=='Space'&&ev.code!=='Enter')return;
+  if(document.activeElement&&['SELECT','INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  if(ev.code==='Enter'&&document.activeElement&&document.activeElement.tagName==='BUTTON')return;
+  if(state==='running'){ev.preventDefault();if(!ev.repeat)respond()}
+ });
+ $('durationSelect').addEventListener('change',()=>{if(state==='ready'||state==='finished'){durationMs=Number($('durationSelect').value)*1000;renderStats()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
+ window.addEventListener('blur',()=>{if(state==='running')pause()});
+ reset();
+})();
+</script>
+</body>
+</html>
